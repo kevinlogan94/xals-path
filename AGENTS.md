@@ -34,8 +34,12 @@ Examples from this repo: `:sound: warm the cast and creature tap sparks`, `:rewi
 
 ## Intentional behavior
 
-`feature_list.json` lists play behaviors and how to check them. Entries with `"passes": true` are intentional. Only change `passes` after you have verified the steps. Read it before changing related play flow.
+`feature_list.json` lists play behaviors and how to check them. Entries with `"passes": true` are intentional. Only change `passes` after you have verified the steps. Read it before changing related play flow. Keep entries granular: each object should test one simple, focused behavior rather than bundling multiple cases into one entry.
 
 ## Scene colocation
 
 Keep scene-specific UI and helpers next to the scene that uses them under `src/scenes/`. Shared systems live in `src/systems/`, shared data in `src/data/`. Move code to the closest shared parent only when multiple scenes use it.
+
+## No em dashes
+
+Do not use em dashes in player-facing copy, docs, or comments. Use periods, commas, colons, or hyphens instead.

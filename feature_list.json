@@ -28,7 +28,7 @@
     "description": "The blessing is offered once per level, after 200 casts or creature taps. Reaching that count does not open the splash. Leveling up allows the offer again.",
     "steps": [
       "Cast or tap creatures until the count reaches 200 this level",
-      "Confirm the Blessing of the Gods splash does not open",
+      "Confirm the Sky's Grace splash does not open",
       "Confirm another 200 taps this level do not start a second offer",
       "Level up, then reach 200 taps again",
       "Confirm the offer can happen again on the new level"
@@ -37,14 +37,14 @@
   },
   {
     "category": "functional",
-    "description": "While a blessing is offered, a Pegasus flies across the screen. If it is not tapped, it comes back from the other direction and keeps alternating until the player taps it. Tapping it opens the Blessing of the Gods splash.",
+    "description": "While a blessing is offered, a Pegasus flies across the screen. If it is not tapped, it comes back from the other direction and keeps alternating until the player taps it. Tapping it opens the Sky's Grace splash.",
     "steps": [
       "Reach a blessing offer",
       "Confirm a Pegasus flies across the screen",
       "Let it leave without tapping",
       "Confirm it returns from the opposite direction",
       "Confirm it keeps alternating directions until tapped",
-      "Tap the Pegasus and confirm the Blessing splash opens"
+      "Tap the Pegasus and confirm the Sky's Grace splash opens"
     ],
     "passes": true
   },
@@ -74,9 +74,9 @@
   },
   {
     "category": "functional",
-    "description": "Collect on the Blessing splash starts 15 seconds of infinite mana. The mana bar is replaced by a countdown for those seconds.",
+    "description": "Collect on the Sky's Grace splash starts 15 seconds of infinite mana. The mana bar is replaced by a countdown for those seconds.",
     "steps": [
-      "Open the Blessing of the Gods splash by tapping the Pegasus",
+      "Open the Sky's Grace splash by tapping the Pegasus",
       "Tap Collect",
       "Confirm casts no longer spend mana",
       "Confirm the mana bar shows a countdown from 15s down to 1s",
@@ -173,6 +173,187 @@
       "Confirm a chime plays as the creature card appears, around 3 seconds",
       "Buy another first tome and close the splash during the lock shake",
       "Confirm the later sounds do not play"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The first time each special variant (Corrupted, Golden, Unstable, Phantom, Leech) visibly enters Outlook, a First-Encounter Modal pauses Outlook and introduces it once per save.",
+    "steps": [
+      "On a fresh save or level 12, 15, or 17 jump, watch an unseen variant enter Outlook",
+      "Confirm the First-Encounter Modal opens with an animated preview and pauses creatures and timers",
+      "Dismiss the modal and confirm Outlook resumes",
+      "Wait for another spawn of that same variant and confirm the modal does not open again"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Legacy saves without seenVariants pre-mark Corrupted at level 2+ and Golden at level 11+, while leaving Unstable, Phantom, and Leech unseen.",
+    "steps": [
+      "Load a save missing seenVariants at level 2 to 10 and confirm Corrupted is pre-marked seen while Golden is unseen",
+      "Load a save missing seenVariants at level 11+ and confirm Corrupted and Golden are pre-marked seen",
+      "Confirm Unstable, Phantom, and Leech remain unseen on legacy saves"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Natural variant spawns follow a split-slot cap: at most one Classic variant (Corrupted or Golden) and at most one Frenzy threat (Unstable, Phantom, or Leech) active at once.",
+    "steps": [
+      "Play on Outlook at levels 12, 15, and 17+",
+      "Confirm natural spawns never place two Classic variants on screen at the same time",
+      "Confirm natural spawns never place two Frenzy threats on screen at the same time"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "A 25-spell combo still summons a Golden Creature even when a Corrupted creature is already active, as long as no Golden Creature is on screen.",
+    "steps": [
+      "Wait until a Corrupted creature is active on Outlook at Chapter 3+",
+      "Reach a 25-spell combo",
+      "Confirm a Golden Creature spawns alongside the Corrupted creature"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "At level 12+, a Frenzy threat spawns within 8.5 seconds of Outlook play whenever no Frenzy threat is active.",
+    "steps": [
+      "Play on Outlook at level 12, 15, or 17+ with no Frenzy threat on screen",
+      "Wait up to 8.5 seconds while creatures spawn",
+      "Confirm an unlocked Frenzy threat (Unstable, Phantom, or Leech) spawns"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Simultaneous special variants spawn in separated vertical lanes, and Golden Creatures dodge away from an active Unstable Creature.",
+    "steps": [
+      "Have two special variants active on Outlook at the same time",
+      "Confirm they spawn in separated vertical lanes",
+      "Tap a Golden Creature while an Unstable Creature is active and confirm the Golden Creature leaps away from the Unstable lane"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Unstable Creature (level 12+) ignores Arcane Surge and Triad Burst secondary arcs.",
+    "steps": [
+      "Have an Unstable Creature active on Outlook at level 12+",
+      "Trigger Arcane Surge or a Triad Burst",
+      "Confirm the Unstable Creature is neither detonated nor trapped by the arcs"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Planting a ground spell flower ahead of an Unstable Creature traps it after its 0.6s grace period and sparks Wild Frenzy.",
+    "steps": [
+      "Have an Unstable Creature running across Outlook at level 12+",
+      "Tap the ground ahead of its path to plant a spell flower",
+      "Confirm walking over the flower traps the Unstable Creature, makes it glow, and adds a Wild Frenzy stack"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Directly tapping an Unstable Creature after its 0.6s spawn grace detonates it and triggers a 5s Mana-Lock.",
+    "steps": [
+      "Wait at least 0.6s after an Unstable Creature spawns on Outlook",
+      "Tap the Unstable Creature directly",
+      "Confirm it detonates and disappears, and triggers a 5s Mana-Lock"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Phantom Creature (level 15+) ignores Arcane Surge, Triad Burst secondary arcs, and ground spell flowers.",
+    "steps": [
+      "Have a Phantom Creature active on Outlook at level 15+",
+      "Trigger Arcane Surge, Triad Burst, and plant a spell flower in its path",
+      "Confirm none of them crack its shields or clear it"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Tapping a Phantom Creature while faded triggers a 3s Mana-Lock without cracking its shields.",
+    "steps": [
+      "Wait for a Phantom Creature to turn faded on Outlook",
+      "Tap it while faded",
+      "Confirm a 3s Mana-Lock triggers and its shield count does not drop"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Tapping a Phantom Creature twice while solid clears it, makes it glow, and adds a Wild Frenzy stack.",
+    "steps": [
+      "Tap a Phantom Creature once while solid and confirm 1 shield cracks",
+      "Tap it a second time while solid",
+      "Confirm it clears, begins glowing, and adds a Wild Frenzy stack"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Leech (level 17+) absorbs Arcane Surge, eats spell flowers without taking damage, snuffs nearby glowing creatures, and drains Wild Frenzy at 2x speed.",
+    "steps": [
+      "Have a Leech active alongside glowing creatures and an active Wild Frenzy timer",
+      "Trigger Arcane Surge and plant a spell flower in its path, confirming neither damages the Leech",
+      "Confirm the Leech snuffs glowing creatures with teal arcs and drains Wild Frenzy twice as fast"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Tapping a Leech twice clears it and grants +2 Wild Frenzy stacks.",
+    "steps": [
+      "Encounter a Leech on Outlook at level 17+",
+      "Tap the Leech twice",
+      "Confirm it clears, stops draining, and adds +2 Wild Frenzy stacks"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Wild Frenzy stacks 2x, 3x, 5x, and 8x for 12s on all live Influence and XP, while excluding offline, level-up, and achievement payouts.",
+    "steps": [
+      "Clear Frenzy threats in succession and confirm Wild Frenzy stacks 2x, 3x, 5x, up to 8x and refreshes to 12s",
+      "Confirm casts, creature taps, glowing ticks, and the HUD per-second rate reflect the multiplier",
+      "Confirm offline, level-up, and achievement rewards still pay out at the base passive rate"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Active timers (Wild Frenzy, Sky's Grace, combo, Mana-Lock) pause while a modal or Barlog dialogue is open, and passive income drops to base rate while paused.",
+    "steps": [
+      "Activate Wild Frenzy (or Sky's Grace) and open a splash modal or trigger Barlog dialogue",
+      "Confirm the active timer does not tick down while paused",
+      "Confirm passive income does not pay out at the Wild Frenzy multiplier while paused, and timers resume on close"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Mana-Lock in normal play empties mana, resets combo, drops 1 Wild Frenzy stack, reduces casts to 1x, and shows a crimson LOCKED countdown.",
+    "steps": [
+      "Build a combo and Wild Frenzy stack, then trigger Mana-Lock in normal play",
+      "Confirm mana empties, combo resets, 1 Wild Frenzy stack drops, and casts deal 1x",
+      "Confirm the mana slot shows crimson LOCKED Xs until it expires, then mana regens normally"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Mana-Lock during Sky's Grace shows the same crimson LOCKED countdown, drops casts to 1x without spending stored mana, and resumes Sky's Grace if time remains.",
+    "steps": [
+      "Activate Sky's Grace and trigger Mana-Lock during it",
+      "Confirm crimson LOCKED Xs replaces the Sky's Grace countdown and casts deal 1x without spending stored mana",
+      "Wait for Mana-Lock to expire while Sky's Grace still has time left and confirm free 5x Sky's Grace casting resumes"
     ],
     "passes": false
   }
