@@ -54,7 +54,7 @@ export class NewsBanner {
       this.hide();
       this.onDismiss?.();
     });
-    parent.append(this.el);
+    parent.prepend(this.el);
   }
 
   isOpen(): boolean {

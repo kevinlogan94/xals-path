@@ -191,7 +191,7 @@ export class PlayScene extends Phaser.Scene {
       this.ctx.audio.playSfx('ui-tap', 0.22);
       this.ctx.persist();
     });
-    this.news.build(this.hud.root);
+    this.news.build(this.hud.topStack);
     this.ctx.tutorial.bootstrap(this.ctx.state, this.ctx.economy);
     this.applyNavLock();
 
@@ -1163,19 +1163,16 @@ export class PlayScene extends Phaser.Scene {
         (this.ctx.state.tutorialCompleted &&
           this.ctx.state.achievements.clickerCount < 25));
     this.hud.setOutlookPill(showOutlookPill, pillMode);
-    const bannerOpen = this.hud.isAchBannerOpen() || this.news.isOpen();
-    const comboVisible =
-      this.tab === 'outlook' &&
-      !this.blocked() &&
-      this.ctx.economy.comboCount >= 2;
     this.hud.setComboHud({
-      visible: comboVisible,
+      visible:
+        this.tab === 'outlook' &&
+        !this.blocked() &&
+        this.ctx.economy.comboCount >= 2,
       multiplier: this.ctx.economy.comboMultiplier,
       steps: this.ctx.economy.surgeSteps(),
       decayRatio: this.ctx.economy.comboDecayRatio(),
       surgeUnlocked:
         this.ctx.state.manaLevel >= 2 || this.ctx.state.buffRemaining > 0,
-      bannerOpen,
     });
     const frenzyMult = this.ctx.economy.frenzyMultiplier();
     this.hud.setFrenzyHud({
@@ -1183,8 +1180,6 @@ export class PlayScene extends Phaser.Scene {
       multiplier: frenzyMult,
       remainingSeconds: this.ctx.economy.frenzyRemaining,
       decayRatio: this.ctx.economy.frenzyDecayRatio(),
-      comboVisible,
-      bannerOpen,
     });
   }
 

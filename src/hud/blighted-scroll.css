@@ -649,14 +649,27 @@
   opacity: 1;
 }
 
-.news-banner {
+.hud-top-stack {
   position: absolute;
-  top: calc(var(--safe-top, 0px) + 76px);
+  top: calc(var(--safe-top, 0px) + 74px);
   left: 10px;
   right: 10px;
-  max-width: 420px;
-  margin-inline: auto;
   z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  transition: top 0.2s ease;
+}
+
+.hud-top-stack.has-ach {
+  top: calc(var(--safe-top, 0px) + 134px);
+}
+
+.news-banner {
+  width: 100%;
+  max-width: 420px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1625,19 +1638,20 @@
   bottom: 94px;
   transform: translateX(-50%);
   z-index: 2;
+  width: max-content;
   max-width: calc(100% - 24px);
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: 14px;
   background: rgba(12, 9, 15, 0.78);
   border: 1px solid rgba(245, 158, 11, 0.28);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
   color: #e5decf;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
+  line-height: 1.35;
   letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  text-wrap: balance;
   pointer-events: none;
   transition: opacity 0.25s ease, border-color 0.25s ease;
 }
@@ -1674,11 +1688,7 @@
 }
 
 .combo-hud {
-  position: absolute;
-  top: calc(var(--safe-top, 0px) + 72px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1689,11 +1699,6 @@
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
   pointer-events: none;
   overflow: hidden;
-  transition: top 0.2s ease;
-}
-
-.combo-hud.has-banner {
-  top: calc(var(--safe-top, 0px) + 144px);
 }
 
 .combo-hud.is-max {
@@ -1761,11 +1766,7 @@
 }
 
 .frenzy-hud {
-  position: absolute;
-  top: calc(var(--safe-top, 0px) + 72px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
+  position: relative;
   display: flex;
   align-items: center;
   padding: 5px 12px 7px;
@@ -1775,19 +1776,6 @@
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.28), 0 8px 20px rgba(0, 0, 0, 0.72);
   pointer-events: none;
   overflow: hidden;
-  transition: top 0.2s ease;
-}
-
-.frenzy-hud.has-combo {
-  top: calc(var(--safe-top, 0px) + 116px);
-}
-
-.frenzy-hud.has-banner {
-  top: calc(var(--safe-top, 0px) + 144px);
-}
-
-.frenzy-hud.has-banner.has-combo {
-  top: calc(var(--safe-top, 0px) + 188px);
 }
 
 .frenzy-label {

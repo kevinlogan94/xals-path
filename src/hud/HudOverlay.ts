@@ -64,6 +64,7 @@ export type HudOverlayHandlers = {
 
 export class HudOverlay {
   readonly root: HTMLElement;
+  readonly topStack: HTMLElement;
   private readonly hudCrystal: HTMLElement;
   private readonly hudAmt: HTMLElement;
   private readonly hudRate: HTMLElement;
@@ -163,17 +164,19 @@ export class HudOverlay {
         </span>
       </button>
       <button type="button" class="scroll-card back-btn story-back" data-story-back hidden>Back</button>
-      <div class="combo-hud" data-combo-hud hidden>
-        <span class="combo-mult" data-combo-mult>2× COMBO</span>
-        <div class="combo-right">
-          <span class="combo-label" data-combo-label>NEXT SURGE 2/10</span>
-          <div class="combo-pips">${Array.from({ length: 10 }, () => '<span class="combo-pip" data-combo-pip></span>').join('')}</div>
+      <div class="hud-top-stack" data-top-stack>
+        <div class="combo-hud" data-combo-hud hidden>
+          <span class="combo-mult" data-combo-mult>2× COMBO</span>
+          <div class="combo-right">
+            <span class="combo-label" data-combo-label>NEXT SURGE 2/10</span>
+            <div class="combo-pips">${Array.from({ length: 10 }, () => '<span class="combo-pip" data-combo-pip></span>').join('')}</div>
+          </div>
+          <div class="combo-decay" data-combo-decay></div>
         </div>
-        <div class="combo-decay" data-combo-decay></div>
-      </div>
-      <div class="frenzy-hud" data-frenzy-hud hidden>
-        <span class="frenzy-label" data-frenzy-label>WILD FRENZY ×2 • 12s</span>
-        <div class="frenzy-decay" data-frenzy-decay></div>
+        <div class="frenzy-hud" data-frenzy-hud hidden>
+          <span class="frenzy-label" data-frenzy-label>WILD FRENZY ×2 • 12s</span>
+          <div class="frenzy-decay" data-frenzy-decay></div>
+        </div>
       </div>
       <div class="outlook-pill" data-outlook-pill hidden>Tap creatures to cleanse • Light 3 for a Triad Burst</div>
       <nav class="nav-dock">${NAV.map(
@@ -219,6 +222,7 @@ export class HudOverlay {
     this.portalPlaque = this.root.querySelector('[data-portal-plaque]')!;
     this.portalRealm = this.root.querySelector('[data-portal-realm]')!;
     this.outlookPill = this.root.querySelector('[data-outlook-pill]')!;
+    this.topStack = this.root.querySelector('[data-top-stack]')!;
     this.comboHud = this.root.querySelector('[data-combo-hud]')!;
     this.comboMult = this.root.querySelector('[data-combo-mult]')!;
     this.comboLabel = this.root.querySelector('[data-combo-label]')!;
@@ -520,6 +524,7 @@ export class HudOverlay {
     this.achChimed = false;
     this.achBanner.classList.remove('is-on');
     this.achBanner.hidden = true;
+    this.topStack.classList.remove('has-ach');
   }
 
   private pauseAchBanner(): void {
@@ -561,6 +566,7 @@ export class HudOverlay {
     this.achBannerIcon.src = next.icon;
     this.achBannerTitle.textContent = next.title;
     this.achBanner.hidden = false;
+    this.topStack.classList.add('has-ach');
     requestAnimationFrame(() => {
       if (this.achBannerActive) this.achBanner.classList.add('is-on');
     });
@@ -726,11 +732,9 @@ export class HudOverlay {
     steps: number;
     decayRatio: number;
     surgeUnlocked: boolean;
-    bannerOpen?: boolean;
   }): void {
     this.comboHud.hidden = !opts.visible;
     if (!opts.visible) return;
-    this.comboHud.classList.toggle('has-banner', !!opts.bannerOpen);
     this.comboHud.classList.toggle('is-max', opts.multiplier >= 5 || opts.steps === 10);
     this.comboMult.textContent = `${opts.multiplier}× COMBO`;
     const burstName = opts.surgeUnlocked ? 'ARCANE SURGE' : 'SPELL BURST';
@@ -747,13 +751,9 @@ export class HudOverlay {
     multiplier: number;
     remainingSeconds: number;
     decayRatio: number;
-    comboVisible?: boolean;
-    bannerOpen?: boolean;
   }): void {
     this.frenzyHud.hidden = !opts.visible;
     if (!opts.visible) return;
-    this.frenzyHud.classList.toggle('has-combo', !!opts.comboVisible);
-    this.frenzyHud.classList.toggle('has-banner', !!opts.bannerOpen);
     this.frenzyLabel.textContent = `WILD FRENZY ×${opts.multiplier} • ${Math.ceil(opts.remainingSeconds)}s`;
     this.frenzyDecay.style.transform = `scaleX(${opts.decayRatio.toFixed(3)})`;
   }
