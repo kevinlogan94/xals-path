@@ -174,7 +174,7 @@
       "Buy another first tome and close the splash during the lock shake",
       "Confirm the later sounds do not play"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "category": "functional",
