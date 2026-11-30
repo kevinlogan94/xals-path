@@ -114,7 +114,7 @@ export class SpawnSystem {
     | null = null;
   private onSiphonDrain: ((dt: number) => void) | null = null;
   private onFirstEncounter:
-    | ((variant: CreatureVariant, creatureId: string) => void)
+    | ((variant: CreatureVariant, creatureId: string) => boolean)
     | null = null;
 
   attach(scene: Phaser.Scene): void {
@@ -353,26 +353,20 @@ export class SpawnSystem {
     const volatile = this.spawned.find(
       (other) => !other.done && other.variant === 'volatile',
     );
-    let dirSign: 1 | -1;
+    let nextY: number;
     if (volatile) {
-      const upY = s.baseY - dist;
-      const downY = s.baseY + dist;
-      const upValid = upY >= minY && upY <= maxY;
-      const downValid = downY >= minY && downY <= maxY;
-      const upGap = Math.abs(upY - volatile.baseY);
-      const downGap = Math.abs(downY - volatile.baseY);
-      if (upValid && downValid) dirSign = upGap >= downGap ? -1 : 1;
-      else if (upValid) dirSign = -1;
-      else if (downValid) dirSign = 1;
-      else dirSign = upGap >= downGap ? -1 : 1;
+      const upY = Math.max(minY, s.baseY - dist);
+      const downY = Math.min(maxY, s.baseY + dist);
+      nextY =
+        Math.abs(upY - volatile.baseY) >= Math.abs(downY - volatile.baseY)
+          ? upY
+          : downY;
     } else {
-      dirSign = Math.random() < 0.5 ? -1 : 1;
-    }
-
-    const jump = dirSign * dist;
-    let nextY = s.baseY + jump;
-    if (nextY < minY || nextY > maxY) {
-      nextY = Phaser.Math.Clamp(s.baseY - jump, minY, maxY);
+      const jump = (Math.random() < 0.5 ? -1 : 1) * dist;
+      nextY = s.baseY + jump;
+      if (nextY < minY || nextY > maxY) {
+        nextY = Phaser.Math.Clamp(s.baseY - jump, minY, maxY);
+      }
     }
     s.x = Phaser.Math.Clamp(
       s.x + s.dir * 26,
@@ -584,8 +578,9 @@ export class SpawnSystem {
         continue;
       }
       if (s.x >= bounds.x + 36 && s.x <= bounds.x + bounds.w - 36) {
-        s.encounterTriggered = true;
-        this.onFirstEncounter?.(s.variant, s.creatureId);
+        if (this.onFirstEncounter?.(s.variant, s.creatureId)) {
+          s.encounterTriggered = true;
+        }
         break;
       }
     }

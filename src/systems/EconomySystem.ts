@@ -266,7 +266,10 @@ export class EconomySystem {
       if (this.passiveAcc >= 1) {
         const secs = Math.floor(this.passiveAcc);
         this.passiveAcc -= secs;
-        const passive = this.effectivePassivePerSecond(state) * secs;
+        const passive =
+          (pauseTimers
+            ? this.passivePerSecond(state)
+            : this.effectivePassivePerSecond(state)) * secs;
         if (passive > 0) this.addInfluence(state, passive);
       }
     }

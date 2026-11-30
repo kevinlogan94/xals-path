@@ -57,10 +57,6 @@ export class NewsBanner {
     parent.prepend(this.el);
   }
 
-  isOpen(): boolean {
-    return !!this.el && !this.el.hidden;
-  }
-
   tick(
     state: GameSave,
     onOutlook: boolean,

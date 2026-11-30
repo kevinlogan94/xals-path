@@ -123,13 +123,13 @@ export class PlayScene extends Phaser.Scene {
       this.ctx.economy.drainFrenzy(dt);
     });
     this.ctx.spawn.setFirstEncounterHandler((variant, creatureId) => {
+      if (this.hud.isSplashOpen()) return false;
       if (!this.ctx.state.seenVariants.includes(variant)) {
         this.ctx.state.seenVariants.push(variant);
         this.ctx.persist();
       }
-      if (!this.hud.isSplashOpen()) {
-        this.hud.showVariantEncounterSplash(variant, creatureId);
-      }
+      this.hud.showVariantEncounterSplash(variant, creatureId);
+      return true;
     });
     this.lastBuff = this.ctx.state.buffRemaining;
 
@@ -288,8 +288,8 @@ export class PlayScene extends Phaser.Scene {
 
   update(_t: number, delta: number): void {
     const dt = delta / 1000;
-    const splashOpen = this.hud.isSplashOpen();
-    this.ctx.economy.tick(this.ctx.state, dt, this.ctx.tutorial, splashOpen);
+    const blocked = this.blocked();
+    this.ctx.economy.tick(this.ctx.state, dt, this.ctx.tutorial, blocked);
     this.ctx.tutorial.tickEarlyPointer(
       dt,
       this.ctx.state,
@@ -299,8 +299,7 @@ export class PlayScene extends Phaser.Scene {
 
     if (
       this.tab === 'outlook' &&
-      !this.barlog.active() &&
-      !splashOpen &&
+      !blocked &&
       !this.ctx.tutorial.shouldPausePassive(this.ctx.state)
     ) {
       this.ctx.spawn.tick(this.ctx.state, dt, this.outlook.creatureBounds());

@@ -189,10 +189,10 @@
   },
   {
     "category": "functional",
-    "description": "Outlook uses split-slot variant spawning: at most one Classic variant (Corrupted or Golden) and at most one Frenzy threat (Unstable, Phantom, or Leech) active at once, with 28%/32%/38% Frenzy roll by level (12/15/17), an 8.5s backup timer, Y-lane separation between active specials, and mobile hitbox fairness for Unstable.",
+    "description": "Outlook uses split-slot variant spawning: at most one natural Classic variant (Corrupted or Golden) and at most one Frenzy threat (Unstable, Phantom, or Leech) active at once (a 25-spell combo Golden Creature summon may still spawn alongside an active Corrupted creature), with 28%/32%/38% Frenzy roll by level (12/15/17), an 8.5s backup timer, Y-lane separation between active specials, and mobile hitbox fairness for Unstable.",
     "steps": [
       "Play on Outlook at levels 12, 15, and 17+",
-      "Confirm at most one Classic variant and one Frenzy threat are active simultaneously",
+      "Confirm at most one natural Classic variant and one Frenzy threat are active simultaneously, and that a 25-spell combo still summons a Golden Creature even if a Corrupted creature is active",
       "Confirm a Frenzy threat spawns within 8.5 seconds of Outlook play when none is active",
       "Confirm simultaneous special variants spawn in separated vertical lanes and Unstable sits below other creatures with a tighter tap radius and 0.6s spawn grace"
     ],
