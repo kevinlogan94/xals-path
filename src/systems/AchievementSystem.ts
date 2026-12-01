@@ -1,6 +1,7 @@
 import type { GameSave } from '../types';
 
 export type WhatsNewId =
+  | 'bestiary-counters-v1'
   | 'variants-v1'
   | 'fold-v1'
   | 'outlook-v1'
@@ -9,6 +10,7 @@ export type WhatsNewId =
   | 'achievements-v1';
 
 export const WHATS_NEW_IDS: WhatsNewId[] = [
+  'bestiary-counters-v1',
   'variants-v1',
   'fold-v1',
   'outlook-v1',

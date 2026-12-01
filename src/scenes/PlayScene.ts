@@ -131,6 +131,10 @@ export class PlayScene extends Phaser.Scene {
       this.hud.showVariantEncounterSplash(variant, creatureId);
       return true;
     });
+    this.ctx.spawn.setCleanseHandler((creatureId) => {
+      this.ctx.state.cleansedCounts[creatureId] =
+        (this.ctx.state.cleansedCounts[creatureId] ?? 0) + 1;
+    });
     this.lastBuff = this.ctx.state.buffRemaining;
 
     this.outlook = new OutlookView(this, this.ctx);

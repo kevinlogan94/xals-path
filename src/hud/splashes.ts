@@ -167,6 +167,24 @@ function renderWhatsNewCard(c: WhatsNewCardSpec, clickable = true): string {
 export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
   const entries: WhatsNewEntrySpec[] = [
     {
+      id: 'bestiary-counters-v1',
+      heroIcon: './assets/ui/Tomes.png',
+      intro:
+        'Xal now tallies every creature you cleanse in the wilds. Open the Bestiary anytime to track your counts per species.',
+      cta: opts.canViewBestiary
+        ? { label: 'View Bestiary', attr: 'data-whats-new-bestiary' }
+        : undefined,
+      cards: [
+        {
+          icon: './assets/ui/Tomes.png',
+          title: 'Bestiary Cleanse Counters',
+          hint: 'See how many of each creature you have cleansed in the Bestiary list and creature lore cards.',
+          actionAttr: 'data-whats-new-bestiary',
+          enabled: opts.canViewBestiary,
+        },
+      ],
+    },
+    {
       id: 'variants-v1',
       intro:
         'The corruption across the realm is growing bolder. New mid-late threats now challenge your aim, timing, and focus for much bigger rewards.',
@@ -377,7 +395,12 @@ export function endGameSplash(): string {
   );
 }
 
-function creaturePanel(creature: CreatureDef, title = 'New Creature Unlocked', helperName?: string): string {
+function creaturePanel(
+  creature: CreatureDef,
+  title = 'New Creature Unlocked',
+  helperName?: string,
+  cleansedCount?: number,
+): string {
   const frame = creatureFirstFrame(creature.id);
   const portrait = frame
     ? `<div class="splash-portrait"><img data-creature-frame src="${frame.src}" alt="" /></div>`
@@ -388,10 +411,20 @@ function creaturePanel(creature: CreatureDef, title = 'New Creature Unlocked', h
         <span class="splash-pill amber">${REGION_NAMES[creature.region]}</span>
       </div>`
     : `<p class="splash-copy">${creature.name}</p>`;
+  const cleanseStat =
+    cleansedCount !== undefined
+      ? `<div class="splash-cleanse-wrap">
+          <span class="splash-cleanse-stat${cleansedCount === 0 ? ' is-zero' : ''}">${
+            cleansedCount === 0
+              ? 'Not yet cleansed'
+              : `Cleansed: ${cleansedCount.toLocaleString('en-US')}`
+          }</span>
+        </div>`
+      : '';
   return shell(
     'Bestiary',
     title,
-    `${portrait}${pills}<p class="splash-copy">${creature.description}</p>${back()}`,
+    `${portrait}${pills}${cleanseStat}<p class="splash-copy">${creature.description}</p>${back()}`,
   );
 }
 
@@ -490,9 +523,13 @@ export function bindCreature(
   };
 }
 
-export function bindCreatureInspect(creature: CreatureDef, helperName: string): SplashBind {
+export function bindCreatureInspect(
+  creature: CreatureDef,
+  helperName: string,
+  cleansedCount: number,
+): SplashBind {
   return (host, close) => {
-    host.innerHTML = creaturePanel(creature, creature.name, helperName);
+    host.innerHTML = creaturePanel(creature, creature.name, helperName, cleansedCount);
     const stopRun = playCreatureRun(host, creature.id);
     bindGo(host, close);
     return () => stopRun();

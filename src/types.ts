@@ -95,5 +95,6 @@ export interface GameSave {
   whatsNewSeen: string[];
   seenVariants: CreatureVariant[];
   bestiarySeenCount: number;
+  cleansedCounts: Record<string, number>;
   savedAt: string;
 }

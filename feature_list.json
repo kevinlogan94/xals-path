@@ -356,5 +356,95 @@
       "Wait for Mana-Lock to expire while Sky's Grace still has time left and confirm free 5x Sky's Grace casting resumes"
     ],
     "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Cleansing a creature (tap, Bloom Rune, Arcane Surge, or variant clear) increments its Bestiary species count and header total by 1.",
+    "steps": [
+      "Note a creature's Bestiary count and the Bestiary header total",
+      "Cleanse that creature via direct tap, Bloom Rune, Arcane Surge, or variant clear",
+      "Confirm both the species count and the Bestiary header total increase by 1"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Re-cleansing a creature after a Leech snuffs it does not double-count the same spawn.",
+    "steps": [
+      "Spawn a creature and let a Leech snuff it after initial progress or cleanse state",
+      "Cleanse the re-corrupted creature",
+      "Open the Bestiary and confirm the same spawn did not increment its cleansed count twice"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Tapping an Unstable creature directly to detonate it does not increment its Bestiary cleansed count.",
+    "steps": [
+      "Note an Unstable creature's Bestiary cleansed count",
+      "Tap the Unstable creature directly to detonate it",
+      "Open the Bestiary and confirm its cleansed count did not increase"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Bestiary unlocked rows display a right-aligned cleansed counter (muted 0, exact integers up to 9,999, compact K/M at 10,000+).",
+    "steps": [
+      "Open the Bestiary with an unlocked creature at 0 cleansed and confirm its row shows a muted 0 above CLEANSED",
+      "Check unlocked rows with counts from 1 to 9,999 and confirm exact comma-formatted integers appear",
+      "Check unlocked rows at 10,000+ and confirm counts compact to K or M"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Bestiary locked and silhouette rows continue showing Lvl X or Unsummoned with no cleanse counter.",
+    "steps": [
+      "Open the Bestiary while locked and silhouette creatures are present",
+      "Confirm locked rows show Lvl X and silhouette rows show Unsummoned",
+      "Confirm no cleanse counter is displayed on locked or silhouette rows"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Creature Inspect displays the exact cleansed count (Cleansed: N, or muted Not yet cleansed at 0) below the tome and region pills.",
+    "steps": [
+      "Tap an unlocked Bestiary row with 0 cleansed and confirm Creature Inspect shows muted Not yet cleansed below the tome and region pills",
+      "Cleanse that creature and reopen its Creature Inspect card",
+      "Confirm it displays Cleansed: N with exact comma formatting below the pills"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "First-time creature unlock reveals omit the cleansed counter.",
+    "steps": [
+      "Buy a new tome to trigger a first-time creature unlock reveal",
+      "Inspect the unlock card below the tome and region pills",
+      "Confirm no cleansed counter appears during the unlock reveal"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Starting a New Game resets all Bestiary cleansed counts to 0.",
+    "steps": [
+      "Cleanse several creatures so Bestiary counts are greater than 0",
+      "Start a New Game from Settings and unlock a tome",
+      "Open the Bestiary and confirm all cleansed counts start at 0"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Returning saves see the Bestiary Cleanse Counters entry in What's New with a working View Bestiary action.",
+    "steps": [
+      "Load an existing save that has not seen bestiary-counters-v1",
+      "Confirm What's New presents Bestiary Cleanse Counters",
+      "Tap View Bestiary and confirm the Bestiary modal opens"
+    ],
+    "passes": false
   }
 ]

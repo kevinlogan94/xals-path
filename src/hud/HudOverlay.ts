@@ -385,7 +385,8 @@ export class HudOverlay {
 
   showCreatureInspectSplash(creature: CreatureDef): void {
     const def = this.ctx.economy.def(creature.helperId);
-    this.openSplash('', bindCreatureInspect(creature, def?.name ?? creature.helperId));
+    const cleansed = this.ctx.state.cleansedCounts[creature.id] ?? 0;
+    this.openSplash('', bindCreatureInspect(creature, def?.name ?? creature.helperId, cleansed));
   }
 
   showVariantEncounterSplash(variant: CreatureVariant, creatureId: string): void {
@@ -488,9 +489,11 @@ export class HudOverlay {
           closeAndMark();
           this.handlers.onTab('outlook');
         });
-        host.querySelector('[data-whats-new-bestiary]')?.addEventListener('click', () => {
-          closeAndMark(true);
-          this.handlers.onOpenBestiary();
+        host.querySelectorAll('[data-whats-new-bestiary]').forEach((el) => {
+          el.addEventListener('click', () => {
+            closeAndMark(true);
+            this.handlers.onOpenBestiary();
+          });
         });
         host.querySelector('[data-whats-new-achievements]')?.addEventListener('click', () => {
           closeAndMark();

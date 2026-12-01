@@ -514,6 +514,12 @@ export function bindPortal(
   root.querySelector('[data-portal-close]')?.addEventListener('click', onClose);
 }
 
+function formatCleansedCompact(n: number): string {
+  if (n >= 999_950) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (n >= 10_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  return n.toLocaleString('en-US');
+}
+
 export function unlockedCreatureCount(ctx: GameContext): number {
   return REGIONS.reduce((sum, r) => sum + regionCreatures(ctx, r).recorded, 0);
 }
@@ -521,6 +527,10 @@ export function unlockedCreatureCount(ctx: GameContext): number {
 export function bestiaryHtml(ctx: GameContext): string {
   const total = ctx.spawn.creatures.length;
   const recorded = unlockedCreatureCount(ctx);
+  const totalCleansed = Object.values(ctx.state.cleansedCounts).reduce(
+    (sum, n) => sum + n,
+    0,
+  );
 
   const sections = REGIONS.map((region) => {
     const { list, recorded: regionUnlocked } = regionCreatures(ctx, region);
@@ -542,12 +552,16 @@ export function bestiaryHtml(ctx: GameContext): string {
             : LOCK_THUMB;
           const title = isUnlocked ? c.name : '???';
           const sub = isUnlocked
-            ? `${helperName} Tome • Tap to read lore`
+            ? `${helperName} Tome`
             : isTomeUnlocked
               ? `Summon via ${helperName} Tome`
               : `Unlocks at Level ${unlockLevel}`;
+          const cleansed = ctx.state.cleansedCounts[c.id] ?? 0;
           const side = isUnlocked
-            ? `<img class="bestiary-tome-icon" src="./assets/ui/tomes/${c.helperId}.png" alt="" />`
+            ? `<div class="bestiary-stat">
+                <div class="bestiary-stat-num${cleansed === 0 ? ' is-zero' : ''}">${formatCleansedCompact(cleansed)}</div>
+                <div class="bestiary-stat-label">Cleansed</div>
+              </div>`
             : `<div class="tome-cost">${isTomeUnlocked ? 'Unsummoned' : `Lvl ${unlockLevel}`}</div>`;
           return `<button type="button" class="${cls}" data-bestiary-creature="${c.id}" ${isUnlocked ? '' : 'disabled'}>
             <div class="bestiary-thumb-box">${thumb}</div>
@@ -564,7 +578,7 @@ export function bestiaryHtml(ctx: GameContext): string {
     .join('');
 
   return `<section class="scroll-modal">
-    <p class="scroll-kicker">Sanctum Chronicles • ${recorded} / ${total} Recorded</p>
+    <p class="scroll-kicker">Sanctum Chronicles • ${recorded} / ${total} Recorded • ${totalCleansed.toLocaleString('en-US')} Cleansed</p>
     <h2 class="scroll-title">Bestiary</h2>
     <p class="bestiary-instruction">Buy a creature's tome to add it here.</p>
     <p class="bestiary-flavor">Each tome you purchase inscribes its creature within these pages.</p>

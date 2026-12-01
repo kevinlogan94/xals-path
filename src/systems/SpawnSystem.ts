@@ -19,6 +19,7 @@ interface Spawned {
   shieldAura: ShieldAuraHandle | null;
   creatureId: string;
   resonating: boolean;
+  cleansed: boolean;
   resonanceOrbAcc: number;
   countedInConvergence: boolean;
   variant: CreatureVariant | null;
@@ -116,6 +117,7 @@ export class SpawnSystem {
   private onFirstEncounter:
     | ((variant: CreatureVariant, creatureId: string) => boolean)
     | null = null;
+  private onCleanse: ((creatureId: string) => void) | null = null;
 
   attach(scene: Phaser.Scene): void {
     this.scene = scene;
@@ -145,6 +147,10 @@ export class SpawnSystem {
     handler: NonNullable<SpawnSystem['onFirstEncounter']>,
   ): void {
     this.onFirstEncounter = handler;
+  }
+
+  setCleanseHandler(handler: NonNullable<SpawnSystem['onCleanse']>): void {
+    this.onCleanse = handler;
   }
 
   hasVariant(v: CreatureVariant): boolean {
@@ -390,6 +396,10 @@ export class SpawnSystem {
   private enterResonance(s: Spawned, checkWeave = true): void {
     if (s.resonating) return;
     s.resonating = true;
+    if (!s.cleansed) {
+      s.cleansed = true;
+      this.onCleanse?.(s.creatureId);
+    }
     s.resonanceOrbAcc = RESONANCE_TICK_INTERVAL - 0.2;
     s.magicAura.setVisible(true);
     if (checkWeave) this.checkGreatWeave();
@@ -723,6 +733,7 @@ export class SpawnSystem {
       shieldAura,
       creatureId: pick.id,
       resonating: false,
+      cleansed: false,
       resonanceOrbAcc: 0,
       countedInConvergence: false,
       variant,

@@ -63,6 +63,7 @@ function createDefaultSave(): GameSave {
     whatsNewSeen: [...WHATS_NEW_IDS],
     seenVariants: [],
     bestiarySeenCount: 0,
+    cleansedCounts: {},
     savedAt: new Date().toISOString(),
   };
 }
@@ -315,6 +316,17 @@ function finite(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
+function normalizeCleansedCounts(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, number> = {};
+  for (const [id, val] of Object.entries(raw)) {
+    if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
+      out[id] = Math.floor(val);
+    }
+  }
+  return out;
+}
+
 /** Saves before tutorial flag: skip tour if player already progressed past it. */
 function inferTutorialCompleted(save: Partial<GameSave>, fresh: GameSave): boolean {
   if (save.tutorialCompleted) return true;
@@ -501,6 +513,7 @@ export class SaveSystem {
         ? save.seenVariants
         : legacySeenVariants(playerLevel),
       bestiarySeenCount: finite(save.bestiarySeenCount, 0),
+      cleansedCounts: normalizeCleansedCounts(save.cleansedCounts),
       savedAt: typeof save.savedAt === 'string' ? save.savedAt : fresh.savedAt,
     };
   }
