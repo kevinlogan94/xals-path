@@ -421,7 +421,6 @@ export class HudOverlay {
   }
 
   showBestiary(): void {
-    this.view = 'bestiary';
     this.bookcase.hidden = true;
     this.portal.hidden = true;
     const count = unlockedCreatureCount(this.ctx);
@@ -429,7 +428,7 @@ export class HudOverlay {
       this.ctx.state.bestiarySeenCount = count;
       this.ctx.persist();
     }
-    this.stage.innerHTML = bestiaryHtml(this.ctx);
+    this.renderStage('bestiary', bestiaryHtml(this.ctx));
     bindBestiary(
       this.stage,
       this.ctx,
@@ -442,10 +441,9 @@ export class HudOverlay {
   }
 
   showPortal(): void {
-    this.view = 'portal';
     this.bookcase.hidden = true;
     this.portal.hidden = true;
-    this.stage.innerHTML = portalHtml(this.ctx);
+    this.renderStage('portal', portalHtml(this.ctx));
     bindPortal(
       this.stage,
       (region) => this.handlers.onSelectPortalRegion(region),
@@ -634,14 +632,29 @@ export class HudOverlay {
     this.hudAmt.animate(keyframes, opts);
   }
 
+  private renderStage(
+    view: TabId | 'credits' | 'bestiary' | 'portal',
+    html: string,
+    preserveScroll = this.view === view,
+  ): void {
+    const scrollTop = preserveScroll
+      ? (this.stage.querySelector<HTMLElement>('.scroll-body')?.scrollTop ?? 0)
+      : 0;
+    this.view = view;
+    this.stage.innerHTML = html;
+    if (scrollTop > 0) {
+      const body = this.stage.querySelector<HTMLElement>('.scroll-body');
+      if (body) body.scrollTop = scrollTop;
+    }
+  }
+
   clearStage(): void {
     this.view = null;
     this.stage.replaceChildren();
   }
 
   showSettings(): void {
-    this.view = 'settings';
-    this.stage.innerHTML = settingsHtml(this.ctx);
+    this.renderStage('settings', settingsHtml(this.ctx));
     bindSettings(this.stage, this.ctx, {
       onWhatsNew: () => this.showWhatsNewSplash(false),
       onCredits: () => this.showCredits(),
@@ -651,15 +664,15 @@ export class HudOverlay {
   }
 
   showTomes(): void {
-    this.view = 'shop';
-    this.stage.innerHTML = tomesHtml(this.ctx);
+    this.renderStage('shop', tomesHtml(this.ctx));
     bindTomes(this.stage, this.handlers.onBuyHelper);
   }
 
   showRewards(subTab?: RewardsSubTab): void {
-    if (subTab) this.rewardsSubTab = subTab;
-    this.view = 'achievements';
-    this.stage.innerHTML = rewardsHtml(this.ctx, this.rewardsSubTab);
+    const nextSubTab = subTab ?? this.rewardsSubTab;
+    const sameView = this.view === 'achievements' && this.rewardsSubTab === nextSubTab;
+    this.rewardsSubTab = nextSubTab;
+    this.renderStage('achievements', rewardsHtml(this.ctx, this.rewardsSubTab), sameView);
     bindRewards(
       this.stage,
       (id, meta) => {
@@ -668,17 +681,16 @@ export class HudOverlay {
         this.showRewards();
         this.handlers.onClaimReward(claimInfo(id, this.ctx, meta));
       },
-      (nextSubTab) => {
-        if (this.rewardsSubTab === nextSubTab) return;
+      (next) => {
+        if (this.rewardsSubTab === next) return;
         this.ctx.audio.playSfx('ui-tap', 0.22);
-        this.showRewards(nextSubTab);
+        this.showRewards(next);
       },
     );
   }
 
   showCredits(): void {
-    this.view = 'credits';
-    this.stage.innerHTML = creditsHtml();
+    this.renderStage('credits', creditsHtml());
     this.stage.querySelector('[data-credits-feedback]')?.addEventListener('click', () => {
       this.ctx.audio.playSfx('ui-tap', 0.22);
       openFeedback('credits', this.ctx.state.playerLevel);
@@ -704,8 +716,7 @@ export class HudOverlay {
       if (this.view === 'scene') this.clearStage();
       return;
     }
-    this.view = 'scene';
-    this.stage.innerHTML = chapterHtml(chapter, locked);
+    this.renderStage('scene', chapterHtml(chapter, locked), false);
     this.stage.querySelector('[data-chapter]')?.addEventListener('click', () => this.handlers.onChapter());
   }
 

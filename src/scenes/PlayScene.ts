@@ -879,7 +879,6 @@ export class PlayScene extends Phaser.Scene {
       if (wasWaitingNature && !this.ctx.tutorial.waitingNature) {
         this.tutorialLine = null;
       }
-      this.hud.showTomes();
       this.checkAchievements();
       if (owned?.amountOwned === 1) {
         const def = this.ctx.economy.def(id);

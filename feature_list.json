@@ -446,5 +446,25 @@
       "Tap View Bestiary and confirm the Bestiary modal opens"
     ],
     "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Buying a tome on the Tomes panel keeps the current scroll position so players can purchase repeatedly without scrolling back down.",
+    "steps": [
+      "Open the Tomes panel and scroll down to a lower tome",
+      "Buy the tome and confirm the scroll position does not reset to the top",
+      "Tap the same tome again without scrolling and confirm another purchase succeeds"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Same-view refreshes on the Rewards panel preserve scroll position, while switching between Milestones and Achievements resets scroll to the top.",
+    "steps": [
+      "Open Rewards, scroll down, and claim a milestone or trigger an achievement unlock",
+      "Confirm the list stays at the current scroll position",
+      "Switch between the Milestones and Achievements sub-tabs and confirm scroll resets to the top"
+    ],
+    "passes": true
   }
 ]
