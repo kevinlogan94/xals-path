@@ -28,9 +28,9 @@ Use pnpm at the repo root (not npm or yarn).
 
 ## Commit messages
 
-When the user asks for a commit, start the subject line with a [gitmoji](https://gitmoji.dev/) shortcode, then a short message. The gitmoji must be the very first thing in the subject (no `feat(scope):` or other prefix before it).
+When the user asks for a commit, use [Conventional Commits](https://www.conventionalcommits.org/) format: `type: short description` or `type(scope): short description` (for example `feat`, `fix`, `docs`, `refactor`, `style`, `chore`).
 
-Examples from this repo: `:sound: warm the cast and creature tap sparks`, `:rewind: restore the original chapter dialogue`, `:sparkles: add project showcase section`.
+Examples: `feat(ui): clarify modal headers and labels`, `fix(hud): preserve modal scroll position`, `docs: update terminology guide`.
 
 ## Intentional behavior
 
