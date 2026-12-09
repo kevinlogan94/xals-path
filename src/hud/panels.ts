@@ -2,7 +2,7 @@ import type { GameContext } from '../game/GameContext';
 import type { ChapterDef, CreatureDef, GameSave, RegionId, TabId } from '../types';
 import { formatNumber } from '../utils/format';
 import { devPresets } from '../systems/SaveSystem';
-import { ACHIEVEMENTS } from '../systems/AchievementSystem';
+import { ACHIEVEMENTS, achievementProgress } from '../systems/AchievementSystem';
 import { creatureRun } from '../scenes/play/splash/creatureSplash';
 
 const GITHUB = 'https://github.com/kevinlogan94/xals-path';
@@ -11,7 +11,7 @@ const SITE = 'https://kevinmlogan.com';
 const FEEDBACK = 'https://tally.so/r/jea951';
 
 export type RewardId = 'helper' | 'clicker' | 'meta' | 'login' | 'story';
-export type RewardsSubTab = 'milestones' | 'achievements';
+export type RewardsSubTab = 'goals' | 'achievements';
 
 export type AchievementClaimInfo = {
   id: RewardId;
@@ -65,8 +65,26 @@ export function openFeedback(source: string, level: number): void {
   openUrl(`${FEEDBACK}?source=${source}&level=${level}`);
 }
 
-function modal(kicker: string, title: string, body: string): string {
-  return `<section class="scroll-modal"><p class="scroll-kicker">${kicker}</p><h2 class="scroll-title">${title}</h2><div class="scroll-body">${body}</div></section>`;
+function modal(
+  kicker: string,
+  title: string,
+  body: string,
+  opts?: {
+    instruction?: string;
+    flavor?: string;
+    beforeBody?: string;
+    footer?: string;
+  },
+): string {
+  const intro = opts?.instruction
+    ? `<p class="modal-instruction">${opts.instruction}</p>${opts.flavor ? `<p class="modal-flavor">${opts.flavor}</p>` : ''}`
+    : '';
+  return `<section class="scroll-modal"><p class="scroll-kicker">${kicker}</p><h2 class="scroll-title">${title}</h2>${intro}${opts?.beforeBody ?? ''}<div class="scroll-body">${body}</div>${opts?.footer ?? ''}</section>`;
+}
+
+function progressBar(current: number, target: number): string {
+  const pct = Math.min(100, (current / Math.max(1, target)) * 100);
+  return `<div class="reward-bar"><span style="width:${pct}%"></span></div>`;
 }
 
 export function settingsHtml(ctx: GameContext): string {
@@ -81,7 +99,7 @@ export function settingsHtml(ctx: GameContext): string {
       .join('')}</div>`;
   }
   return modal(
-    'Sanctum Configuration',
+    'Game Options',
     'Settings',
     `<p class="scroll-section">Audio</p>
     <button type="button" class="scroll-card audio-row" data-audio="bgm"><span>Music</span>${toggle(musicOn)}</button>
@@ -95,6 +113,9 @@ export function settingsHtml(ctx: GameContext): string {
     </div>
     <button type="button" class="ritual-btn" data-new-game>New Game</button>
     ${extra}`,
+    {
+      instruction: 'Adjust audio, updates, or your save.',
+    },
   );
 }
 
@@ -153,6 +174,20 @@ export function bindSettings(
   });
 }
 
+function tomeMetaText(
+  ctx: GameContext,
+  helperId: string,
+  region: RegionId,
+  amountOwned: number,
+): string {
+  const creature = ctx.spawn.creatures.find((c) => c.helperId === helperId);
+  const creatureName = creature?.name ?? helperId;
+  const regionLabel = REGION_SHORT_TITLES[region];
+  return amountOwned === 0
+    ? `Unlocks ${creatureName} (${regionLabel})`
+    : `${creatureName} • ${regionLabel}`;
+}
+
 export function tomesHtml(ctx: GameContext): string {
   const rows = ctx.economy.helpers
     .map((def) => {
@@ -160,10 +195,12 @@ export function tomesHtml(ctx: GameContext): string {
       const locked = ctx.state.playerLevel < def.unlockLevel;
       const canBuy = !locked && ctx.state.influence >= save.dynamicCost;
       const cls = `scroll-card tome-row${locked ? ' is-locked' : ''}${canBuy ? ' scroll-card-active' : ''}`;
+      const meta = tomeMetaText(ctx, def.id, def.region, save.amountOwned);
       return `<button type="button" class="${cls}" data-tome="${def.id}" ${locked ? 'disabled' : ''}>
         <span class="tome-art${locked ? ' is-lock' : ''}" style="background-image:url('${locked ? './assets/ui/lock-sheet.png' : `./assets/ui/tomes/${def.id}.png`}')"></span>
         <div class="tome-copy">
           <div class="tome-name">${def.name}</div>
+          <div class="tome-meta" data-tome-meta>${meta}</div>
           <div class="tome-cost"><img src="./assets/ui/influence.png" alt="" /><span data-cost>${formatNumber(save.dynamicCost)}</span></div>
         </div>
         <div class="tome-side">
@@ -173,7 +210,10 @@ export function tomesHtml(ctx: GameContext): string {
       </button>`;
     })
     .join('');
-  return modal('Arcane Library', 'Tomes', rows);
+  return modal('Passive Upgrades', 'Tomes', rows, {
+    instruction: 'Earn passive Influence and unlock creatures.',
+    flavor: 'Each tome binds a creature to the wilds.',
+  });
 }
 
 export function bindTomes(root: HTMLElement, onBuy: (id: string) => void): void {
@@ -200,6 +240,8 @@ export function syncTomes(root: HTMLElement, ctx: GameContext): void {
       art.classList.toggle('is-lock', locked);
       art.style.backgroundImage = `url('${locked ? './assets/ui/lock-sheet.png' : `./assets/ui/tomes/${def.id}.png`}')`;
     }
+    const meta = row.querySelector('[data-tome-meta]');
+    if (meta) meta.textContent = tomeMetaText(ctx, def.id, def.region, save.amountOwned);
     const cost = row.querySelector('[data-cost]');
     if (cost) cost.textContent = formatNumber(save.dynamicCost);
     const owned = row.querySelector('.tome-owned');
@@ -221,14 +263,18 @@ type RewardRow = {
 
 function rewardRows(ctx: GameContext): RewardRow[] {
   const a = ctx.state.achievements;
-  const hoursHint = (hours: number) => `${hours}h of influence`;
+  const passive = ctx.economy.passivePerSecond(ctx.state);
+  const hoursHint = (hours: number) =>
+    passive > 0
+      ? `${hours}h of Tome Influence (+${formatNumber(passive * hours * 3600)})`
+      : `${hours}h of Tome Influence`;
   const rows: RewardRow[] = [
     {
       id: 'helper',
       title: `Buy ${a.helperGoal} Tomes`,
       n: a.helperCount,
       goal: a.helperGoal,
-      hint: '3x influence from tomes',
+      hint: '3x Influence from Tomes',
       icon: 'ui-reward-shop',
       iconSrc: './assets/ui/reward-shop.png',
     },
@@ -237,13 +283,13 @@ function rewardRows(ctx: GameContext): RewardRow[] {
       title: `Cast ${a.clickerGoal} spells`,
       n: a.clickerCount,
       goal: a.clickerGoal,
-      hint: '15x influence per click',
+      hint: '15x Influence per tap',
       icon: 'ui-reward-star',
       iconSrc: './assets/ui/reward-star.png',
     },
     {
       id: 'meta',
-      title: `Earn ${a.achievementGoal} Rewards`,
+      title: `Claim ${a.achievementGoal} Goals`,
       n: a.achievementCount,
       goal: a.achievementGoal,
       hint: hoursHint(1),
@@ -261,7 +307,7 @@ function rewardRows(ctx: GameContext): RewardRow[] {
     },
     {
       id: 'story',
-      title: 'Finish the Story',
+      title: a.storyGoal > 1 ? `Finish the Story ${a.storyGoal} times` : 'Finish the Story',
       n: a.storyCount,
       goal: a.storyGoal,
       hint: hoursHint(10),
@@ -274,14 +320,14 @@ function rewardRows(ctx: GameContext): RewardRow[] {
 
 export function rewardsHtml(
   ctx: GameContext,
-  subTab: RewardsSubTab = 'milestones',
+  subTab: RewardsSubTab = 'goals',
 ): string {
   const unlockedSet = new Set(ctx.state.unlockedAchievements);
   const unlockedCount = ACHIEVEMENTS.filter((a) => unlockedSet.has(a.id)).length;
   const anyClaimable = ctx.economy.anyClaimable(ctx.state);
   const tabs = `<div class="rewards-tabs" role="tablist">
-    <button type="button" class="rewards-tab${subTab === 'milestones' ? ' is-on' : ''}" data-rewards-tab="milestones">
-      <span>Milestones</span>
+    <button type="button" class="rewards-tab${subTab === 'goals' ? ' is-on' : ''}" data-rewards-tab="goals">
+      <span>Goals</span>
       ${anyClaimable ? '<span class="rewards-tab-dot">!</span>' : ''}
     </button>
     <button type="button" class="rewards-tab${subTab === 'achievements' ? ' is-on' : ''}" data-rewards-tab="achievements">
@@ -297,18 +343,33 @@ export function rewardsHtml(
     const rows = sorted
       .map((ach) => {
         const unlocked = unlockedSet.has(ach.id);
+        const progress = unlocked ? null : achievementProgress(ach.id, ctx.state);
+        const readyToClaim = !!progress && progress.current >= progress.target;
+        const bar = progress ? progressBar(progress.current, progress.target) : '';
+        const pillText = unlocked
+          ? 'Unlocked'
+          : readyToClaim
+            ? 'Claim Goal'
+            : progress
+              ? `${progress.current}/${progress.target}`
+              : 'Locked';
         const cls = `scroll-card ach-row ${unlocked ? 'is-unlocked scroll-card-active' : 'is-locked'}`;
         return `<div class="${cls}" data-ach="${ach.id}">
           <img src="${ach.icon}" alt="" />
           <div>
             <div class="reward-title">${ach.title}</div>
             <div class="reward-hint">${ach.description}</div>
+            ${bar}
           </div>
-          <span class="ach-pill ${unlocked ? 'unlocked' : 'locked'}">${unlocked ? 'Unlocked' : 'Locked'}</span>
+          <span class="ach-pill ${unlocked ? 'unlocked' : readyToClaim ? 'ready' : 'locked'}">${pillText}</span>
         </div>`;
       })
       .join('');
-    return `<section class="scroll-modal"><p class="scroll-kicker">Hall of Trophies</p><h2 class="scroll-title">Achievements</h2>${tabs}<div class="scroll-body">${rows}</div></section>`;
+    return modal('Lifetime Progress', 'Achievements', rows, {
+      instruction: 'Permanent badges kept across New Games.',
+      flavor: "Deeds etched into the tower's memory.",
+      beforeBody: tabs,
+    });
   }
 
   const body = rewardRows(ctx)
@@ -318,9 +379,7 @@ export function rewardsHtml(
       const action = ready
         ? `<button type="button" class="claim-btn" data-claim="${row.id}">Claim</button>`
         : `<div class="reward-frac">${row.n}/${row.goal}</div>`;
-      const bar = ready
-        ? ''
-        : `<div class="reward-bar"><span style="width:${Math.min(100, (row.n / Math.max(1, row.goal)) * 100)}%"></span></div>`;
+      const bar = ready ? '' : progressBar(row.n, row.goal);
       return `<div class="${cls}" data-reward="${row.id}" data-icon="${row.icon}">
         <img src="${row.iconSrc}" alt="" />
         <div>
@@ -332,7 +391,11 @@ export function rewardsHtml(
       </div>`;
     })
     .join('');
-  return `<section class="scroll-modal"><p class="scroll-kicker">Milestones</p><h2 class="scroll-title">Rewards</h2>${tabs}<div class="scroll-body">${body}</div></section>`;
+  return modal('Progress Rewards', 'Goals', body, {
+    instruction: 'Hit goals for boosts and bonus Influence.',
+    flavor: "Every step sharpens Xal's craft.",
+    beforeBody: tabs,
+  });
 }
 
 export function bindRewards(
@@ -375,8 +438,8 @@ export function claimInfo(
       after = `${formatNumber(passive)}/sec`;
       break;
     case 'clicker':
-      before = `${formatNumber(clickerIncrement / 15)}/click`;
-      after = `${formatNumber(clickerIncrement)}/click`;
+      before = `${formatNumber(clickerIncrement / 15)}/tap`;
+      after = `${formatNumber(clickerIncrement)}/tap`;
       break;
     case 'story': {
       const grant = passive * 36000;
@@ -398,7 +461,7 @@ export function creditsHtml(): string {
     people.map((name, i) => `<span class="credits-role">${i === 0 ? role : ''}</span><span class="credits-name">${name}</span>`),
   ).join('');
   return modal(
-    'The Company of the Path',
+    'About',
     'Credits',
     `<p class="credits-wordmark">Xal's Path</p>
     <p class="credits-author-wrap"><a href="${SITE}" target="_blank" rel="noopener noreferrer" class="scroll-kicker credits-author-link">Created By Kevin Logan ↗</a></p>
@@ -410,18 +473,22 @@ export function creditsHtml(): string {
   );
 }
 
+const CHAPTER_REWARD_HINT: Record<number, string> = {
+  2: '+100 Mana • Arcane Surge',
+  3: '+100 Mana • Portal',
+  4: '+100 Mana • Total Extraction',
+};
+
 export function chapterHtml(chapter: ChapterDef, locked: boolean): string {
-  const mana = chapter.id >= 2 && chapter.id <= 4;
+  const hint = CHAPTER_REWARD_HINT[chapter.id];
   return `<button type="button" class="scroll-card chapter-card${locked ? ' is-locked' : ''}" data-chapter ${locked ? 'disabled' : ''}>
     <img src="./assets/ui/Portal2.png" alt="" />
     <div>
       <div class="chapter-kicker">Chapter ${chapter.id}</div>
       <div class="chapter-name">${chapter.name}</div>
+      ${hint ? `<div class="reward-hint">${hint}</div>` : ''}
     </div>
-    <div>
-      ${locked ? `<div class="tome-cost">Lvl ${chapter.levelRequirement}</div>` : ''}
-      ${mana ? '<div class="reward-hint">2x mana</div>' : ''}
-    </div>
+    <div>${locked ? `<div class="tome-cost">Lvl ${chapter.levelRequirement}</div>` : ''}</div>
   </button>`;
 }
 
@@ -485,19 +552,18 @@ export function portalHtml(ctx: GameContext): string {
     </button>`;
   }).join('');
 
-  return `<section class="scroll-modal">
-    <p class="scroll-kicker">Sanctum Nexus • Instant Traverse</p>
-    <h2 class="scroll-title">Portal</h2>
-    <p class="bestiary-instruction">Select a realm to teleport there instantly.</p>
-    <p class="bestiary-flavor">Step through Xal's rift to tend any realm across the path.</p>
-    <div class="scroll-body">
-      <p class="scroll-section">Realms of the Path (${unlockedCount}/${REGIONS.length})</p>
-      ${rows}
-    </div>
-    <div class="splash-actions" style="margin-top:10px">
-      <button type="button" class="scroll-card back-btn" data-portal-close style="width:100%">Back</button>
-    </div>
-  </section>`;
+  return modal(
+    'Fast Travel • Realms',
+    'Portal',
+    `<p class="scroll-section">Realms of the Path (${unlockedCount}/${REGIONS.length})</p>${rows}`,
+    {
+      instruction: 'Pick a realm to teleport instantly.',
+      flavor: "Step through Xal's rift across the path.",
+      footer: `<div class="splash-actions" style="margin-top:10px">
+        <button type="button" class="scroll-card back-btn" data-portal-close style="width:100%">Back</button>
+      </div>`,
+    },
+  );
 }
 
 export function bindPortal(
@@ -554,7 +620,7 @@ export function bestiaryHtml(ctx: GameContext): string {
           const sub = isUnlocked
             ? `${helperName} Tome`
             : isTomeUnlocked
-              ? `Summon via ${helperName} Tome`
+              ? `Buy ${helperName} Tome to unlock`
               : `Unlocks at Level ${unlockLevel}`;
           const cleansed = ctx.state.cleansedCounts[c.id] ?? 0;
           const side = isUnlocked
@@ -562,7 +628,7 @@ export function bestiaryHtml(ctx: GameContext): string {
                 <div class="bestiary-stat-num${cleansed === 0 ? ' is-zero' : ''}">${formatCleansedCompact(cleansed)}</div>
                 <div class="bestiary-stat-label">Cleansed</div>
               </div>`
-            : `<div class="tome-cost">${isTomeUnlocked ? 'Unsummoned' : `Lvl ${unlockLevel}`}</div>`;
+            : `<div class="tome-cost">${isTomeUnlocked ? 'Not Owned' : `Lvl ${unlockLevel}`}</div>`;
           return `<button type="button" class="${cls}" data-bestiary-creature="${c.id}" ${isUnlocked ? '' : 'disabled'}>
             <div class="bestiary-thumb-box">${thumb}</div>
             <div>
@@ -577,16 +643,18 @@ export function bestiaryHtml(ctx: GameContext): string {
     })
     .join('');
 
-  return `<section class="scroll-modal">
-    <p class="scroll-kicker">Sanctum Chronicles • ${recorded} / ${total} Recorded • ${totalCleansed.toLocaleString('en-US')} Cleansed</p>
-    <h2 class="scroll-title">Bestiary</h2>
-    <p class="bestiary-instruction">Buy a creature's tome to add it here.</p>
-    <p class="bestiary-flavor">Each tome you purchase inscribes its creature within these pages.</p>
-    <div class="scroll-body">${sections}</div>
-    <div class="splash-actions" style="margin-top:10px">
-      <button type="button" class="scroll-card back-btn" data-bestiary-close style="width:100%">Back</button>
-    </div>
-  </section>`;
+  return modal(
+    `Sanctum Chronicles • ${recorded} / ${total} Recorded • ${totalCleansed.toLocaleString('en-US')} Cleansed`,
+    'Bestiary',
+    sections,
+    {
+      instruction: 'Buy tomes to collect and inspect creatures.',
+      flavor: 'Each tome inscribes its creature here.',
+      footer: `<div class="splash-actions" style="margin-top:10px">
+        <button type="button" class="scroll-card back-btn" data-bestiary-close style="width:100%">Back</button>
+      </div>`,
+    },
+  );
 }
 
 export function bindBestiary(
@@ -632,7 +700,7 @@ export function bindBestiary(
 export const NAV: { id: TabId; label: string; icon: string }[] = [
   { id: 'settings', label: 'Settings', icon: './assets/ui/Gear.png' },
   { id: 'achievements', label: 'Rewards', icon: './assets/ui/trophy.png' },
-  { id: 'outlook', label: 'Outlook', icon: './assets/ui/OutlookFlower.png' },
-  { id: 'scene', label: 'Xal', icon: './assets/ui/Portal2.png' },
+  { id: 'outlook', label: 'Wilds', icon: './assets/ui/OutlookFlower.png' },
+  { id: 'scene', label: 'Tower', icon: './assets/ui/Portal2.png' },
   { id: 'shop', label: 'Tomes', icon: './assets/ui/Tomes.png' },
 ];

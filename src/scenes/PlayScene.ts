@@ -574,11 +574,13 @@ export class PlayScene extends Phaser.Scene {
           const lvl = this.ctx.state.manaLevel;
           const unlockCopy =
             chId === 2
-              ? 'Your maximum mana has increased, and Arcane Surge is unlocked! Every 10th combo spell arcs lightning across all creatures in the valley.'
+              ? 'Your maximum mana has increased, and Arcane Surge is unlocked! Every 10th combo spell arcs lightning across all creatures in the Wilds.'
               : chId === 3
-                ? 'Your maximum mana has increased as your magic deepens.'
+                ? 'Your maximum mana has increased, the Portal is open in the Tower, and a 25-spell combo now summons a Golden Creature.'
                 : 'Your maximum mana has increased, and Total Extraction is unlocked! Arcane Surge strikes twice and instantly cleanses Corrupted creatures.';
           this.hud.showAchievementSplash({
+            kicker: 'Chapter Reward',
+            title: `Chapter ${chId} Complete`,
             description: unlockCopy,
             iconKey: 'ui-mana-icon',
             before: `${(lvl - 1) * 100}`,
@@ -1121,7 +1123,17 @@ export class PlayScene extends Phaser.Scene {
     if (!this.ctx.economy.readyToLevelUp(this.ctx.state) || this.ctx.story.reading) return;
     this.ctx.audio.playSfx('level-up', 0.42);
     const reward = this.ctx.economy.levelReward(this.ctx.state);
-    this.hud.showLevelUpSplash(reward, () => {
+    const nextLevel = this.ctx.state.playerLevel + 1;
+    const viewed = (id: number) => this.ctx.state.chapters.some((x) => x.id === id && x.sceneViewed);
+    const unlocks = [
+      ...this.ctx.economy.helpers
+        .filter((h) => h.unlockLevel === nextLevel)
+        .map((h) => `${h.name} Tome`),
+      ...this.ctx.story.chapters
+        .filter((c) => c.levelRequirement === nextLevel && c.id !== 6 && !viewed(c.id) && (c.id === 1 || viewed(c.id - 1)))
+        .map((c) => `Chapter ${c.id} (Tower)`),
+    ];
+    this.hud.showLevelUpSplash({ nextLevel, reward, unlocks }, () => {
       this.ctx.audio.playSfx('collect', 0.4);
       if (this.ctx.economy.levelUp(this.ctx.state)) {
         this.refreshChapterCard();

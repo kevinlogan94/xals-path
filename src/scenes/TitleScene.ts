@@ -231,7 +231,7 @@ export class TitleScene extends Phaser.Scene {
     altar.on('pointerup', () => nodeWrap.setScale(1));
 
     const prompt = this.add
-      .text(0, 0, 'TAP TO PASS THE BARRIER', promptStyle())
+      .text(0, 0, 'TAP TO PLAY', promptStyle())
       .setOrigin(0.5)
       .setDepth(10);
 

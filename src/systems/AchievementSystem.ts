@@ -1,6 +1,7 @@
 import type { GameSave } from '../types';
 
 export type WhatsNewId =
+  | 'clarity-v1'
   | 'bestiary-counters-v1'
   | 'variants-v1'
   | 'fold-v1'
@@ -10,6 +11,7 @@ export type WhatsNewId =
   | 'achievements-v1';
 
 export const WHATS_NEW_IDS: WhatsNewId[] = [
+  'clarity-v1',
   'bestiary-counters-v1',
   'variants-v1',
   'fold-v1',
@@ -56,76 +58,114 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'the_beginning',
     title: 'The Beginning',
-    description: 'Complete the tutorial with Xal.',
+    description: "Complete Xal's tutorial.",
     icon: './assets/ui/OutlookFlower.png',
   },
   {
     id: 'caster',
     title: 'Caster',
-    description: 'Upgrade spell casting 3 times.',
+    description: 'Claim the Cast Spells goal 3 times.',
     icon: './assets/ui/reward-star.png',
   },
   {
     id: 'scholar',
     title: 'Scholar',
-    description: 'Claim your first Tome milestone reward.',
+    description: 'Claim the Buy Tomes goal once.',
     icon: './assets/ui/reward-shop.png',
   },
   {
     id: 'welcome_back',
     title: 'Welcome Back',
-    description: 'Claim a multi-day login reward.',
+    description: 'Claim a daily login goal.',
     icon: './assets/ui/reward-notepad.png',
   },
   {
     id: 'collector',
     title: 'Collector',
-    description: 'Claim the Earn 10 Rewards milestone.',
+    description: 'Claim the Claim 10 Goals reward.',
     icon: './assets/ui/reward-trophy.png',
   },
   {
     id: 'tapper',
     title: 'Tapper',
-    description: "Cast 100 spells during a single Sky's Grace.",
+    description: "Cast 100 spells during a single Sky's Grace boost.",
     icon: './assets/ui/achievements/tapper.png',
   },
   {
     id: 'guardian',
     title: 'Guardian',
-    description: "Complete Chapter 4 of Xal's story.",
+    description: 'Complete Chapter 4 in the Tower.',
     icon: './assets/ui/achievements/guardian.png',
   },
   {
     id: 'end_of_an_age',
     title: 'End of an Age',
-    description: "Complete the final chapter of Xal's Path.",
+    description: 'Complete the final chapter (Chapter 7).',
     icon: './assets/ui/achievements/end_of_an_age.png',
   },
   {
     id: 'high_achiever',
     title: 'High Achiever',
-    description: 'Complete the entire story on your first day.',
+    description: 'Complete all 7 chapters on your first day.',
     icon: './assets/ui/achievements/high_achiever.png',
   },
   {
     id: 'traveler',
     title: 'Traveler',
-    description: 'Teleport to another realm using the Portal.',
+    description: 'Teleport to another Realm using the Portal.',
     icon: './assets/ui/Portal2.png',
   },
   {
     id: 'master',
     title: 'Master',
-    description: 'Summon at least one of every Tome in the library.',
+    description: 'Buy at least one of every Tome.',
     icon: './assets/ui/Tomes.png',
   },
   {
     id: 'cycle',
     title: 'Cycle',
-    description: 'Claim the Finish the Story milestone.',
+    description: 'Claim the Finish the Story goal (complete the story twice).',
     icon: './assets/ui/achievements/cycle.png',
   },
 ];
+
+function highestViewedChapter(state: GameSave): number {
+  return state.chapters.reduce(
+    (max, c) => (c.sceneViewed ? Math.max(max, c.id) : max),
+    0,
+  );
+}
+
+export function achievementProgress(
+  id: AchievementId,
+  state: GameSave,
+): { current: number; target: number } | null {
+  switch (id) {
+    case 'caster': {
+      let claims = 0;
+      for (let v = state.clickerIncrement; v >= 15 && claims < 3; v /= 15) claims++;
+      return { current: claims, target: 3 };
+    }
+    case 'collector':
+      return {
+        current: Math.min(10, state.achievements.achievementCount),
+        target: 10,
+      };
+    case 'guardian':
+      return { current: Math.min(4, highestViewedChapter(state)), target: 4 };
+    case 'end_of_an_age':
+      return { current: Math.min(7, highestViewedChapter(state)), target: 7 };
+    case 'master':
+      return {
+        current: state.helpers.filter((h) => h.amountOwned > 0).length,
+        target: state.helpers.length,
+      };
+    case 'cycle':
+      return { current: Math.min(2, state.achievements.storyCount), target: 2 };
+    default:
+      return null;
+  }
+}
 
 function isChapterViewed(state: GameSave, chapterId: number): boolean {
   return state.chapters.some((c) => c.id === chapterId && c.sceneViewed);

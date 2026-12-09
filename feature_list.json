@@ -1,13 +1,13 @@
 [
   {
     "category": "functional",
-    "description": "When Xal says \"It is done.\" and the region changes, music stays on the current theme until the player opens Outlook. Opening Outlook, including by tapping the current tab again, then plays that region's track. This is intentional.",
+    "description": "When Xal says \"It is done.\" and the region changes, music stays on the current theme until the player opens the Wilds. Opening the Wilds, including by tapping the current tab again, then plays that region's track. This is intentional.",
     "steps": [
       "Play through a scene until Xal says \"It is done.\" and the region changes",
-      "Confirm the outlook picture updates while the current theme keeps playing",
-      "Open Outlook by tapping the Outlook button",
+      "Confirm the Wilds picture updates while the current theme keeps playing",
+      "Open the Wilds by tapping the Wilds button",
       "Confirm the new region's music starts",
-      "Repeat the scene change, then open Outlook by tapping the current tab again",
+      "Repeat the scene change, then open the Wilds by tapping the current tab again",
       "Confirm the new region's music starts the same way"
     ],
     "passes": true
@@ -50,13 +50,13 @@
   },
   {
     "category": "functional",
-    "description": "After the Pegasus flies off one side, it waits about 10 seconds, then flies back from the other side. Leaving Outlook pauses that wait.",
+    "description": "After the Pegasus flies off one side, it waits about 10 seconds, then flies back from the other side. Leaving the Wilds pauses that wait.",
     "steps": [
       "Reach a blessing offer and let the Pegasus fly off the screen",
       "Confirm it stays gone for about 10 seconds",
       "Confirm it then flies back from the opposite direction",
-      "Leave Outlook during a wait",
-      "Confirm the next pass does not start until you are back on Outlook"
+      "Leave the Wilds during a wait",
+      "Confirm the next pass does not start until you are back in the Wilds"
     ],
     "passes": true
   },
@@ -86,23 +86,23 @@
   },
   {
     "category": "functional",
-    "description": "During the tutorial, tapping the Xal button in the bottom nav while already on the Xal view stays on that view. On the last tutorial step, the Outlook button is still the way to leave.",
+    "description": "During the tutorial, tapping the Tower button in the bottom nav while already on the Tower view stays on that view. On the last tutorial step, the Wilds button is still the way to leave.",
     "steps": [
-      "Start a new game and stay on the Xal view during the tutorial",
-      "Tap the Xal button in the bottom nav",
-      "Confirm the Xal view stays open and Outlook does not appear",
-      "Finish the tutorial dialogue until the pointer aims at the Outlook button",
-      "Tap the Outlook button and confirm Outlook opens"
+      "Start a new game and stay on the Tower view during the tutorial",
+      "Tap the Tower button in the bottom nav",
+      "Confirm the Tower view stays open and the Wilds do not appear",
+      "Finish the tutorial dialogue until the pointer aims at the Wilds button",
+      "Tap the Wilds button and confirm the Wilds open"
     ],
     "passes": true
   },
   {
     "category": "functional",
-    "description": "After the tutorial, tapping the current bottom-nav tab again opens Outlook.",
+    "description": "After the tutorial, tapping the current bottom-nav tab again opens the Wilds.",
     "steps": [
       "Finish the tutorial",
-      "Open the Xal view, then tap the Xal button again",
-      "Confirm that second tap opens Outlook"
+      "Open the Tower view, then tap the Tower button again",
+      "Confirm that second tap opens the Wilds"
     ],
     "passes": true
   },
@@ -112,31 +112,31 @@
     "steps": [
       "Start a new game and confirm Settings opens",
       "Confirm Rewards stays dim and does not open",
-      "Reach the tome step, then the step where the pointer aims at Outlook",
+      "Reach the tome step, then the step where the pointer aims at Wilds",
       "Confirm Settings still opens and Rewards still does not"
     ],
     "passes": true
   },
   {
     "category": "functional",
-    "description": "Opening Settings during the tutorial does not advance Xal's line. Returning to Xal shows that same line.",
+    "description": "Opening Settings during the tutorial does not advance Xal's line. Returning to the Tower shows that same line.",
     "steps": [
       "Finish Chapter 1 so a tutorial line is showing",
-      "Open Settings, then return to the Xal view",
+      "Open Settings, then return to the Tower view",
       "Confirm the same line is showing and the tutorial has not moved on"
     ],
     "passes": true
   },
   {
     "category": "functional",
-    "description": "During the tutorial, tapping Settings while it is already open returns to the screen they came from. It does not open Outlook.",
+    "description": "During the tutorial, tapping Settings while it is already open returns to the screen they came from. It does not open the Wilds.",
     "steps": [
-      "On the Xal view, open Settings, then tap Settings again",
-      "Confirm the Xal view returns and Outlook does not open",
+      "On the Tower view, open Settings, then tap Settings again",
+      "Confirm the Tower view returns and the Wilds do not open",
       "On the Tomes view during the tome step, open Settings, then tap Settings again",
-      "Confirm the Tomes view returns and Outlook does not open",
-      "While the pointer aims at Outlook, open Settings from the Xal view, then tap Settings again",
-      "Confirm the Xal view returns and the tutorial does not finish"
+      "Confirm the Tomes view returns and the Wilds do not open",
+      "While the pointer aims at Wilds, open Settings from the Tower view, then tap Settings again",
+      "Confirm the Tower view returns and the tutorial does not finish"
     ],
     "passes": true
   },
@@ -144,20 +144,20 @@
     "category": "functional",
     "description": "While Settings is open during the tutorial, the finger points at the nav button for the step they left, not at Settings.",
     "steps": [
-      "Open Settings during tutorial dialogue on Xal",
-      "Confirm the finger points at the Xal button",
+      "Open Settings during tutorial dialogue in the Tower",
+      "Confirm the finger points at the Tower button",
       "Open Settings from Tomes while the tutorial is waiting on the Nature tome",
       "Confirm the finger points at the Tomes button",
-      "Open Settings while the pointer aims at Outlook",
-      "Confirm the finger points at the Outlook button"
+      "Open Settings while the pointer aims at Wilds",
+      "Confirm the finger points at the Wilds button"
     ],
     "passes": true
   },
   {
     "category": "functional",
-    "description": "Barlog only shows on Outlook while chapter 6, Returning Home, is playing.",
+    "description": "Barlog only shows in the Wilds while chapter 6, Returning Home, is playing.",
     "steps": [
-      "Open Outlook when Returning Home is the next chapter and confirm Barlog appears",
+      "Open the Wilds when Returning Home is the next chapter and confirm Barlog appears",
       "Finish that chapter and confirm he leaves",
       "Confirm he does not appear during the tutorial or on any other chapter"
     ],
@@ -178,11 +178,11 @@
   },
   {
     "category": "functional",
-    "description": "The first time each special variant (Corrupted, Golden, Unstable, Phantom, Leech) visibly enters Outlook, a First-Encounter Modal pauses Outlook and introduces it once per save.",
+    "description": "The first time each special variant (Corrupted, Golden, Unstable, Phantom, Leech) visibly enters the Wilds, a First-Encounter Modal pauses the Wilds and introduces it once per save.",
     "steps": [
-      "On a fresh save or level 12, 15, or 17 jump, watch an unseen variant enter Outlook",
+      "On a fresh save or level 12, 15, or 17 jump, watch an unseen variant enter the Wilds",
       "Confirm the First-Encounter Modal opens with an animated preview and pauses creatures and timers",
-      "Dismiss the modal and confirm Outlook resumes",
+      "Dismiss the modal and confirm the Wilds resume",
       "Wait for another spawn of that same variant and confirm the modal does not open again"
     ],
     "passes": false
@@ -201,7 +201,7 @@
     "category": "functional",
     "description": "Natural variant spawns follow a split-slot cap: at most one Classic variant (Corrupted or Golden) and at most one Frenzy threat (Unstable, Phantom, or Leech) active at once.",
     "steps": [
-      "Play on Outlook at levels 12, 15, and 17+",
+      "Play in the Wilds at levels 12, 15, and 17+",
       "Confirm natural spawns never place two Classic variants on screen at the same time",
       "Confirm natural spawns never place two Frenzy threats on screen at the same time"
     ],
@@ -211,7 +211,7 @@
     "category": "functional",
     "description": "A 25-spell combo still summons a Golden Creature even when a Corrupted creature is already active, as long as no Golden Creature is on screen.",
     "steps": [
-      "Wait until a Corrupted creature is active on Outlook at Chapter 3+",
+      "Wait until a Corrupted creature is active in the Wilds at Chapter 3+",
       "Reach a 25-spell combo",
       "Confirm a Golden Creature spawns alongside the Corrupted creature"
     ],
@@ -219,9 +219,9 @@
   },
   {
     "category": "functional",
-    "description": "At level 12+, a Frenzy threat spawns within 8.5 seconds of Outlook play whenever no Frenzy threat is active.",
+    "description": "At level 12+, a Frenzy threat spawns within 8.5 seconds of Wilds play whenever no Frenzy threat is active.",
     "steps": [
-      "Play on Outlook at level 12, 15, or 17+ with no Frenzy threat on screen",
+      "Play in the Wilds at level 12, 15, or 17+ with no Frenzy threat on screen",
       "Wait up to 8.5 seconds while creatures spawn",
       "Confirm an unlocked Frenzy threat (Unstable, Phantom, or Leech) spawns"
     ],
@@ -231,7 +231,7 @@
     "category": "functional",
     "description": "Simultaneous special variants spawn in separated vertical lanes, and Golden Creatures dodge away from an active Unstable Creature.",
     "steps": [
-      "Have two special variants active on Outlook at the same time",
+      "Have two special variants active in the Wilds at the same time",
       "Confirm they spawn in separated vertical lanes",
       "Tap a Golden Creature while an Unstable Creature is active and confirm the Golden Creature leaps away from the Unstable lane"
     ],
@@ -241,7 +241,7 @@
     "category": "functional",
     "description": "Unstable Creature (level 12+) ignores Arcane Surge and Triad Burst secondary arcs.",
     "steps": [
-      "Have an Unstable Creature active on Outlook at level 12+",
+      "Have an Unstable Creature active in the Wilds at level 12+",
       "Trigger Arcane Surge or a Triad Burst",
       "Confirm the Unstable Creature is neither detonated nor trapped by the arcs"
     ],
@@ -251,7 +251,7 @@
     "category": "functional",
     "description": "Planting a ground spell flower ahead of an Unstable Creature traps it after its 0.6s grace period and sparks Wild Frenzy.",
     "steps": [
-      "Have an Unstable Creature running across Outlook at level 12+",
+      "Have an Unstable Creature running across the Wilds at level 12+",
       "Tap the ground ahead of its path to plant a spell flower",
       "Confirm walking over the flower traps the Unstable Creature, makes it glow, and adds a Wild Frenzy stack"
     ],
@@ -261,7 +261,7 @@
     "category": "functional",
     "description": "Directly tapping an Unstable Creature after its 0.6s spawn grace detonates it and triggers a 5s Mana-Lock.",
     "steps": [
-      "Wait at least 0.6s after an Unstable Creature spawns on Outlook",
+      "Wait at least 0.6s after an Unstable Creature spawns in the Wilds",
       "Tap the Unstable Creature directly",
       "Confirm it detonates and disappears, and triggers a 5s Mana-Lock"
     ],
@@ -271,7 +271,7 @@
     "category": "functional",
     "description": "Phantom Creature (level 15+) ignores Arcane Surge, Triad Burst secondary arcs, and ground spell flowers.",
     "steps": [
-      "Have a Phantom Creature active on Outlook at level 15+",
+      "Have a Phantom Creature active in the Wilds at level 15+",
       "Trigger Arcane Surge, Triad Burst, and plant a spell flower in its path",
       "Confirm none of them crack its shields or clear it"
     ],
@@ -281,7 +281,7 @@
     "category": "functional",
     "description": "Tapping a Phantom Creature while faded triggers a 3s Mana-Lock without cracking its shields.",
     "steps": [
-      "Wait for a Phantom Creature to turn faded on Outlook",
+      "Wait for a Phantom Creature to turn faded in the Wilds",
       "Tap it while faded",
       "Confirm a 3s Mana-Lock triggers and its shield count does not drop"
     ],
@@ -311,7 +311,7 @@
     "category": "functional",
     "description": "Tapping a Leech twice clears it and grants +2 Wild Frenzy stacks.",
     "steps": [
-      "Encounter a Leech on Outlook at level 17+",
+      "Encounter a Leech in the Wilds at level 17+",
       "Tap the Leech twice",
       "Confirm it clears, stops draining, and adds +2 Wild Frenzy stacks"
     ],
@@ -399,10 +399,10 @@
   },
   {
     "category": "functional",
-    "description": "Bestiary locked and silhouette rows continue showing Lvl X or Unsummoned with no cleanse counter.",
+    "description": "Bestiary locked and silhouette rows continue showing Lvl X or Not Owned with no cleanse counter.",
     "steps": [
       "Open the Bestiary while locked and silhouette creatures are present",
-      "Confirm locked rows show Lvl X and silhouette rows show Unsummoned",
+      "Confirm locked rows show Lvl X and silhouette rows show Not Owned",
       "Confirm no cleanse counter is displayed on locked or silhouette rows"
     ],
     "passes": false
@@ -459,11 +459,151 @@
   },
   {
     "category": "functional",
-    "description": "Same-view refreshes on the Rewards panel preserve scroll position, while switching between Milestones and Achievements resets scroll to the top.",
+    "description": "Same-view refreshes on the Rewards panel preserve scroll position, while switching between Goals and Achievements resets scroll to the top.",
     "steps": [
-      "Open Rewards, scroll down, and claim a milestone or trigger an achievement unlock",
+      "Open Rewards, scroll down, and claim a goal or trigger an achievement unlock",
       "Confirm the list stays at the current scroll position",
-      "Switch between the Milestones and Achievements sub-tabs and confirm scroll resets to the top"
+      "Switch between the Goals and Achievements sub-tabs and confirm scroll resets to the top"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Tomes, Goals, Achievements, Bestiary, and Portal headers show a 1-line plain Nunito instruction above a 1-line italic flavor line on mobile.",
+    "steps": [
+      "Open Tomes, Goals, Achievements, Bestiary, and Portal on a mobile viewport",
+      "Confirm each header displays a short 1-line Nunito instruction above a 1-line italic flavor line"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Settings header shows only the 1-line plain instruction with no flavor line.",
+    "steps": [
+      "Open Settings on a mobile viewport",
+      "Confirm the header shows only the 1-line plain instruction with no italic flavor line"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Bottom navigation tabs use the labels Settings, Rewards, Wilds, Tower, and Tomes.",
+    "steps": [
+      "Inspect the five bottom navigation tabs",
+      "Confirm their labels are Settings, Rewards, Wilds, Tower, and Tomes"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Rewards uses Goals and Achievements sub-tabs with Progress Rewards and Lifetime Progress kickers and no Milestones or Trophies labels.",
+    "steps": [
+      "Open Rewards and confirm the sub-tabs are Goals and Achievements",
+      "Confirm the Goals screen uses the Progress Rewards kicker and Achievements uses the Lifetime Progress kicker with no Milestones or Trophies labels"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Each Tome row displays the creature and Realm it unlocks before first purchase (Unlocks [Creature] (Realm)) and updates to [Creature] • Realm once owned.",
+    "steps": [
+      "Open Tomes with at least one unowned Tome and confirm its row reads Unlocks [Creature] (Realm)",
+      "Buy the first copy of that Tome",
+      "Confirm the row updates immediately to [Creature] • Realm"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Hour-based Goals display the calculated (+Influence) payout based on passive Tome rate.",
+    "steps": [
+      "Open Rewards -> Goals while owning at least one Tome",
+      "Confirm the 1h and 10h Tome Influence goals display the calculated (+Influence) payout"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The spell goal uses 15x Influence per tap and /tap wording on the claim splash.",
+    "steps": [
+      "Open Rewards -> Goals and inspect the spell goal",
+      "Confirm it shows 15x Influence per tap and its claim splash uses /tap"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Locked multi-step Achievements display a progress bar and a current/target pill alongside plain unlock instructions.",
+    "steps": [
+      "Open Rewards -> Achievements while multi-step badges (Caster, Collector, Guardian, End of an Age, Master, Cycle) are locked",
+      "Confirm each displays a progress bar and a current/target pill on the right",
+      "Confirm each description uses plain wording referencing Goals, Tower chapters, or Tomes"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The Sky's Grace popup explains infinite mana, max 5x combo, and Arcane Surge for 15 seconds.",
+    "steps": [
+      "Tap a flying Pegasus to open the Sky's Grace splash",
+      "Confirm it states infinite mana and max 5x combo with Arcane Surge for 15 seconds"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The active top HUD buff indicator displays ∞ MANA Xs while Sky's Grace is active.",
+    "steps": [
+      "Tap Collect on the Sky's Grace splash",
+      "Confirm the top HUD buff indicator displays ∞ MANA Xs while Sky's Grace is active"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The Level Up splash displays the new level number, Influence reward, and amber pills for any Tome or Tower chapter unlocked at that level.",
+    "steps": [
+      "Reach full XP at a level that unlocks a new Tome or Chapter and tap the level chip",
+      "Confirm the Level Up modal title shows Level N and +X Influence",
+      "Confirm amber pills list every Tome and Tower chapter unlocked at that level"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The New Game confirmation states what resets and explicitly reassures players that Achievements and Story completion count stay unlocked.",
+    "steps": [
+      "Open Settings and tap New Game",
+      "Confirm the kicker reads Reset Progress and the copy lists what resets (Influence, Tomes, Goals, story progress)",
+      "Confirm the callout states that Achievements and Story completion count stay unlocked"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Chapter 2-4 cards in the Tower preview +100 Mana and their specific power unlock (Arcane Surge, Portal, or Total Extraction).",
+    "steps": [
+      "Inspect Chapter 2, 3, and 4 cards in the Tower",
+      "Confirm each card previews +100 Mana and its specific unlock (Arcane Surge, Portal, or Total Extraction)"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Chapter 2-4 completion popups use the Chapter Reward kicker.",
+    "steps": [
+      "Complete Chapter 2, 3, or 4",
+      "Confirm its reward popup uses the Chapter Reward kicker"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Returning saves see the clarity-v1 What's New update under the Game Updates kicker explaining the renamed screens and clearer modal guides.",
+    "steps": [
+      "Load an existing save that has not seen clarity-v1",
+      "Confirm What's New opens under the Game Updates kicker",
+      "Confirm the clarity-v1 cards explain the renamed tabs (Wilds, Tower, Goals), plain-first headers, and updated popups"
     ],
     "passes": true
   }

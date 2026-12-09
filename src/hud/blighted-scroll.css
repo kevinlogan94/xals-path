@@ -939,6 +939,10 @@
   opacity: 0.55;
 }
 
+.ach-row.is-locked .reward-bar {
+  opacity: 0.75;
+}
+
 .ach-pill {
   display: inline-flex;
   align-items: center;
@@ -960,6 +964,12 @@
   border: 1px solid rgba(148, 163, 184, 0.3);
   background: rgba(15, 12, 18, 0.65);
   color: #94a3b8;
+}
+
+.ach-pill.ready {
+  border: 1px solid rgba(245, 158, 11, 0.7);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
 }
 
 .ach-banner {
@@ -1296,25 +1306,31 @@
   }
 }
 
-.bestiary-instruction {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+.modal-instruction {
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
   line-height: 18px;
-  font-weight: 400;
+  font-weight: 600;
   color: #f5f0e6;
   text-align: center;
-  margin: 0 0 12px;
+  text-wrap: balance;
+  margin: -6px 0 12px;
 }
 
-.bestiary-flavor {
+.modal-flavor {
   font-family: 'Cormorant Garamond', serif;
   font-size: 15px;
-  line-height: 21px;
+  line-height: 20px;
   font-weight: 400;
   font-style: italic;
   color: #b6a99c;
   text-align: center;
+  text-wrap: balance;
   margin: 0 0 12px;
+}
+
+.modal-instruction + .modal-flavor {
+  margin-top: -8px;
 }
 
 .hud-root .bestiary-row {
@@ -1622,6 +1638,7 @@
 
 .splash-meta-pills {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   margin: 6px 0 10px;

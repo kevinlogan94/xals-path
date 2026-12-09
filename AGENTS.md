@@ -43,3 +43,7 @@ Keep scene-specific UI and helpers next to the scene that uses them under `src/s
 ## No em dashes
 
 Do not use em dashes in player-facing copy, docs, or comments. Use periods, commas, colons, or hyphens instead.
+
+## Plain UI first, flavor second
+
+Keep navigation, utility screens, and mechanical rules plain and direct. Put lore or flavor second, styled muted and italic below the plain instruction (matching the `.modal-instruction` and `.modal-flavor` two-line header pattern). Never bury mechanics inside lore prose. Follow the approved game terms in `docs/terminology.md` for all player-facing copy.

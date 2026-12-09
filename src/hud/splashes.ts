@@ -70,6 +70,8 @@ export function achievementSplash(opts: {
   iconKey?: string;
   before?: string;
   after?: string;
+  kicker?: string;
+  title?: string;
 }): string {
   const src = opts.iconKey ? ICONS[opts.iconKey] : '';
   const delta =
@@ -77,8 +79,8 @@ export function achievementSplash(opts: {
       ? `<p class="splash-stat">${opts.before}  &gt;&gt;  ${opts.after}</p>`
       : '';
   return shell(
-    'Milestone',
-    'Reward Received',
+    opts.kicker ?? 'Goal Complete',
+    opts.title ?? 'Reward Claimed',
     `${src ? `<img class="splash-icon" src="${src}" alt="" />` : ''}
     <p class="splash-copy">${splashDescription(opts.description)}</p>
     ${delta}
@@ -88,17 +90,20 @@ export function achievementSplash(opts: {
 
 export function buffSplash(): string {
   return shell(
+    'Temporary Boost',
     "Sky's Grace",
-    'Yes!! Way to go!!',
-    `<p class="splash-stat">15 Seconds</p>${collect()}`,
+    `<p class="splash-copy">Infinite mana and max 5x combo with Arcane Surge for 15 seconds.</p>
+    <p class="splash-stat">15 Seconds</p>
+    ${collect()}`,
   );
 }
 
 export function newGameSplash(): string {
   return shell(
-    'Ritual Reset',
+    'Reset Progress',
     'New Game',
-    `<p class="splash-copy">Restart the game from the very beginning.</p>
+    `<p class="splash-copy">Start over from Level 1. Your Influence, Tomes, Goals, and story progress will reset.</p>
+    <p class="whats-new-callout">Your Achievements and Story completion count stay unlocked.</p>
     <div class="splash-actions">
       <button type="button" class="ritual-btn" data-splash-go>Start a New Game</button>
       <button type="button" class="scroll-card back-btn" data-splash-close>Back</button>
@@ -106,18 +111,30 @@ export function newGameSplash(): string {
   );
 }
 
-export function levelUpSplash(reward: number): string {
+export function levelUpSplash(opts: {
+  nextLevel: number;
+  reward: number;
+  unlocks: string[];
+}): string {
+  const pills =
+    opts.unlocks.length > 0
+      ? `<div class="splash-meta-pills">${opts.unlocks
+          .map((u) => `<span class="splash-pill amber">Unlocked: ${u}</span>`)
+          .join('')}</div>`
+      : '';
   return shell(
-    'Level Up Rewards',
     'Level Up',
-    `<p class="splash-stat">${formatNumber(reward)} influence</p>${collect()}`,
+    `Level ${opts.nextLevel}`,
+    `<p class="splash-stat">+${formatNumber(opts.reward)} Influence</p>
+    ${pills}
+    ${collect()}`,
   );
 }
 
 export function feedbackSplash(): string {
   return shell(
-    "Traveler's Counsel",
-    'Thanks for Playing',
+    'Feedback',
+    'Share Feedback',
     `<img class="splash-icon" src="${ICONS['ui-reward-star']}" alt="" />
     <p class="splash-copy">Enjoying Xal's Path so far? Take a quick survey to share what you think and what we can do better.</p>
     <div class="splash-actions">
@@ -167,6 +184,34 @@ function renderWhatsNewCard(c: WhatsNewCardSpec, clickable = true): string {
 export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
   const entries: WhatsNewEntrySpec[] = [
     {
+      id: 'clarity-v1',
+      heroIcon: './assets/ui/OutlookFlower.png',
+      intro:
+        "We updated screen names, labels, and descriptions across Xal's Path so it is always clear what each area and reward does.",
+      cards: [
+        {
+          icon: './assets/ui/Portal2.png',
+          title: 'Clearer Navigation',
+          hint: 'Outlook is now Wilds, Xal is now Tower, and repeatable rewards are now Goals next to permanent Achievements.',
+        },
+        {
+          icon: './assets/ui/Tomes.png',
+          title: 'Plain Rules First',
+          hint: 'Tomes, Goals, Achievements, and Settings now show plain instructions at the top alongside lore.',
+        },
+        {
+          icon: './assets/ui/reward-star.png',
+          title: 'Better Popups & Progress',
+          hint: "Level Up, Sky's Grace, and Achievement cards now explain exact boosts, unlocks, and progress.",
+        },
+      ],
+      listSummaryCard: {
+        icon: './assets/ui/OutlookFlower.png',
+        title: 'Clearer Labels & Guides',
+        hint: 'Outlook is now Wilds, Xal is now Tower, Milestones are now Goals, and modals now explain every boost and unlock clearly.',
+      },
+    },
+    {
       id: 'bestiary-counters-v1',
       heroIcon: './assets/ui/Tomes.png',
       intro:
@@ -189,7 +234,7 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
       intro:
         'The corruption across the realm is growing bolder. New mid-late threats now challenge your aim, timing, and focus for much bigger rewards.',
       cta: opts.canViewOutlook
-        ? { label: 'Open Outlook', attr: 'data-whats-new-outlook' }
+        ? { label: 'Open Wilds', attr: 'data-whats-new-outlook' }
         : undefined,
       cards: [
         {
@@ -232,9 +277,9 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
     {
       id: 'outlook-v1',
       intro:
-        'The valley is alive with running creatures, spell combos, and cleansing magic.',
+        'The Wilds are alive with running creatures, spell combos, and cleansing magic.',
       cta: opts.canViewOutlook
-        ? { label: 'Enter the Valley', attr: 'data-whats-new-outlook' }
+        ? { label: 'Open Wilds', attr: 'data-whats-new-outlook' }
         : undefined,
       cards: [
         {
@@ -255,7 +300,7 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
       ],
       listSummaryCard: {
         icon: './assets/ui/OutlookFlower.png',
-        title: 'Living Valley & Spell Weaving',
+        title: 'Living Wilds & Spell Weaving',
         hint: 'Build 5× spell combos, cleanse running & corrupted beasts, link 3 for a Triad Burst, and unlock chapter mana powers.',
         actionAttr: 'data-whats-new-outlook',
         enabled: opts.canViewOutlook,
@@ -278,7 +323,7 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
       id: 'bestiary-v1',
       heroIcon: './assets/ui/Tomes.png',
       intro:
-        'Xal has opened the shelves of his study. Inspect the Bestiary anytime from his tower to revisit every creature you have cleansed.',
+        'Xal has opened the shelves of his study. Inspect the Bestiary anytime from the Tower to revisit every creature you have cleansed.',
       callout:
         opts.creaturesUnlocked > 0
           ? `${opts.creaturesUnlocked} / ${opts.creaturesTotal} Creatures already recorded in your Bestiary!`
@@ -299,25 +344,25 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
     {
       id: 'achievements-v1',
       intro:
-        "Recent additions to Xal's Path. Tap a chronicle below to inspect it directly.",
+        "Recent updates to Xal's Path. Tap an update below to jump straight to it.",
       callout:
         opts.achievementsUnlocked > 0
           ? `${opts.achievementsUnlocked}/${opts.achievementsTotal} Achievements already recorded from your journey!`
           : undefined,
       cta: opts.canViewAchievements
-        ? { label: 'View Trophies', attr: 'data-whats-new-achievements' }
+        ? { label: 'View Achievements', attr: 'data-whats-new-achievements' }
         : undefined,
       cards: [
         {
           icon: './assets/ui/trophy.png',
-          title: `12 Legacy Trophies (${opts.achievementsUnlocked}/${opts.achievementsTotal})`,
+          title: `12 Achievements (${opts.achievementsUnlocked}/${opts.achievementsTotal})`,
           hint: 'Earn permanent badges for story chapters, spell mastery, and realm exploration.',
           actionAttr: 'data-whats-new-achievements',
           enabled: opts.canViewAchievements,
         },
         {
           icon: './assets/ui/tomes/rebirth.png',
-          title: 'Cross-Run Progress',
+          title: 'Persistent Progress',
           hint: 'Unlocked achievements and story completion counts persist across New Games.',
         },
       ],
@@ -338,7 +383,7 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
       ? `<button type="button" class="ritual-btn" ${entry.cta.attr}>${entry.cta.label}</button>`
       : '';
     return shell(
-      'Sanctum Chronicle',
+      'Game Updates',
       "What's New",
       `${heroHtml}
       <p class="splash-copy">${entry.intro}</p>
@@ -366,9 +411,9 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
       : '';
 
   return shell(
-    'Sanctum Chronicle',
+    'Game Updates',
     "What's New",
-    `<p class="splash-copy">Recent additions to Xal's Path. Tap a chronicle below to inspect it directly.</p>
+    `<p class="splash-copy">Recent updates to Xal's Path. Tap an item below to jump straight to it.</p>
     ${calloutHtml}
     <div class="whats-new-list">
       ${active
@@ -567,7 +612,7 @@ const VARIANT_ENCOUNTER: Record<
   vessel: {
     kicker: 'Rare Sighting',
     title: 'Golden Creature',
-    lore: 'As your power deepens, rare creatures gleaming with pure golden essence have begun darting through the wilds.',
+    lore: 'As your power deepens, rare creatures gleaming with pure golden light have begun darting through the wilds.',
     callout:
       'It leaps away every time you strike. <strong>Catch it 3 times</strong> before it flees for rich bursts of Influence and a <strong>giant jackpot</strong> on the final tap. A 25-spell combo also draws one out.',
     cta: 'Chase It',
@@ -578,7 +623,7 @@ const VARIANT_ENCOUNTER: Record<
     title: 'Unstable Creature',
     lore: "Barlog's corruption is growing volatile. Some creatures now crackle with unstable crimson energy ready to blow.",
     callout:
-      "<strong>Don't tap it directly</strong> or it locks your mana for 5s. Instead, <strong>tap the ground ahead of it</strong> to snare it with a glowing spell flower, sparking <strong>Wild Frenzy</strong> to multiply all Influence and XP.",
+      "<strong>Don't tap it directly</strong> or it locks your mana for 5s. Instead, <strong>tap the ground ahead of it</strong> to snare it with a <strong>Bloom Rune</strong>, sparking <strong>Wild Frenzy</strong> to multiply all Influence and XP.",
     cta: 'Trap It',
     pips: 0,
   },

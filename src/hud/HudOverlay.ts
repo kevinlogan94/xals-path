@@ -106,7 +106,7 @@ export class HudOverlay {
   private achGen = 0;
   private splashCleanup: (() => void) | null = null;
   private view: TabId | 'credits' | 'bestiary' | 'portal' | null = null;
-  private rewardsSubTab: RewardsSubTab = 'milestones';
+  private rewardsSubTab: RewardsSubTab = 'goals';
   private tabAllowed: (tab: TabId) => boolean = () => true;
 
   constructor(
@@ -341,12 +341,7 @@ export class HudOverlay {
     this.openSplash(influenceSplash(amount), bindSimple(onCollect, true));
   }
 
-  showAchievementSplash(opts: {
-    description: string;
-    iconKey?: string;
-    before?: string;
-    after?: string;
-  }): void {
+  showAchievementSplash(opts: Parameters<typeof achievementSplash>[0]): void {
     this.openSplash(achievementSplash(opts), bindSimple());
   }
 
@@ -358,8 +353,11 @@ export class HudOverlay {
     this.openSplash(newGameSplash(), bindSimple(onConfirm));
   }
 
-  showLevelUpSplash(reward: number, onContinue: () => void): void {
-    this.openSplash(levelUpSplash(reward), bindSimple(onContinue, true));
+  showLevelUpSplash(
+    opts: Parameters<typeof levelUpSplash>[0],
+    onContinue: () => void,
+  ): void {
+    this.openSplash(levelUpSplash(opts), bindSimple(onContinue, true));
   }
 
   showFeedbackSplash(): void {
@@ -608,7 +606,7 @@ export class HudOverlay {
     if (locked) {
       this.buff.textContent = `✕ LOCKED ${Math.ceil(this.ctx.economy.manaLockRemaining)}s`;
     } else if (buffOn) {
-      this.buff.textContent = `∞ ${Math.ceil(s.buffRemaining)}s`;
+      this.buff.textContent = `∞ MANA ${Math.ceil(s.buffRemaining)}s`;
     } else {
       this.manaFill.style.width = `${Math.min(100, (s.mana / Math.max(1, s.manaMax)) * 100)}%`;
     }
@@ -785,7 +783,8 @@ export class HudOverlay {
     this.outlookPill.classList.toggle('is-siphon', mode === 'siphon');
     switch (mode) {
       case 'volatile':
-        this.outlookPill.textContent = "Unstable • Don't tap! Cast ahead of it";
+        this.outlookPill.textContent =
+          "Unstable • Don't tap! Plant a Bloom Rune ahead";
         break;
       case 'phasing':
         this.outlookPill.textContent =
