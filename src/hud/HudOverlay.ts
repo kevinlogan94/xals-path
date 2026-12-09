@@ -1,11 +1,13 @@
 import './blighted-scroll.css';
 import type { GameContext } from '../game/GameContext';
-import type { ChapterDef, CreatureDef, GameSave, TabId } from '../types';
+import type { ChapterDef, CreatureDef, CreatureVariant, GameSave, RegionId, TabId } from '../types';
 import { formatNumber } from '../utils/format';
 import {
   NAV,
+  REGION_SHORT_TITLES,
   bestiaryHtml,
   bindBestiary,
+  bindPortal,
   bindRewards,
   bindSettings,
   bindTomes,
@@ -13,6 +15,7 @@ import {
   claimInfo,
   creditsHtml,
   openFeedback,
+  portalHtml,
   rewardsHtml,
   settingsHtml,
   syncTomes,
@@ -29,13 +32,13 @@ import {
   bindCredits,
   bindEndGame,
   bindSimple,
+  bindVariantEncounter,
   buffSplash,
   endGameSplash,
   feedbackSplash,
   influenceSplash,
   levelUpSplash,
   newGameSplash,
-  portalSplash,
   whatsNewSplash,
   type SplashBind,
 } from './splashes';
@@ -46,6 +49,9 @@ export type HudOverlayHandlers = {
   onOpenAchievements: () => void;
   onOpenBestiary: () => void;
   onCloseBestiary: () => void;
+  onOpenPortal: () => void;
+  onClosePortal: () => void;
+  onSelectPortalRegion: (region: RegionId) => void;
   onLevelTap: () => void;
   onNewGame: () => void;
   onJump: (state: GameSave) => void;
@@ -58,6 +64,7 @@ export type HudOverlayHandlers = {
 
 export class HudOverlay {
   readonly root: HTMLElement;
+  readonly topStack: HTMLElement;
   private readonly hudCrystal: HTMLElement;
   private readonly hudAmt: HTMLElement;
   private readonly hudRate: HTMLElement;
@@ -79,12 +86,18 @@ export class HudOverlay {
   private readonly bookcase: HTMLButtonElement;
   private readonly bookcaseCount: HTMLElement;
   private readonly bookcaseDot: HTMLElement;
+  private readonly portal: HTMLButtonElement;
+  private readonly portalPlaque: HTMLElement;
+  private readonly portalRealm: HTMLElement;
   private readonly outlookPill: HTMLElement;
   private readonly comboHud: HTMLElement;
   private readonly comboMult: HTMLElement;
   private readonly comboLabel: HTMLElement;
   private readonly comboPips: HTMLElement[];
   private readonly comboDecay: HTMLElement;
+  private readonly frenzyHud: HTMLElement;
+  private readonly frenzyLabel: HTMLElement;
+  private readonly frenzyDecay: HTMLElement;
   private toastTimer = 0;
   private achBannerTimer = 0;
   private achQueue: AchievementDef[] = [];
@@ -92,8 +105,8 @@ export class HudOverlay {
   private achChimed = false;
   private achGen = 0;
   private splashCleanup: (() => void) | null = null;
-  private view: TabId | 'credits' | 'bestiary' | null = null;
-  private rewardsSubTab: RewardsSubTab = 'milestones';
+  private view: TabId | 'credits' | 'bestiary' | 'portal' | null = null;
+  private rewardsSubTab: RewardsSubTab = 'goals';
   private tabAllowed: (tab: TabId) => boolean = () => true;
 
   constructor(
@@ -125,7 +138,7 @@ export class HudOverlay {
         </button>
       </header>
       <div class="hud-stage" data-stage></div>
-      <button type="button" class="bookcase-hotspot" data-bookcase hidden aria-label="Open Bestiarum">
+      <button type="button" class="bookcase-hotspot" data-bookcase hidden aria-label="Open Bestiary">
         <span class="bookcase-shimmer-aura"></span>
         <span class="glowing-spine-1"></span>
         <span class="glowing-spine-2"></span>
@@ -134,21 +147,38 @@ export class HudOverlay {
         <span class="bookcase-mote m3"></span>
         <span class="bookcase-plaque">
           <img src="./assets/ui/Tomes.png" alt="" />
-          <span class="bookcase-plaque-title">Bestiarum</span>
+          <span class="bookcase-plaque-title">Bestiary</span>
           <span class="bookcase-plaque-count" data-bookcase-count>0/10</span>
           <span class="bookcase-new-dot" data-bookcase-dot hidden>!</span>
         </span>
       </button>
+      <button type="button" class="portal-hotspot" data-portal hidden aria-label="Open Portal">
+        <span class="portal-rune-aura"></span>
+        <span class="portal-mote m1"></span>
+        <span class="portal-mote m2"></span>
+        <span class="portal-mote m3"></span>
+        <span class="portal-plaque" data-portal-plaque hidden>
+          <img src="./assets/ui/Portal2.png" alt="" />
+          <span class="portal-plaque-title">Portal</span>
+          <span class="portal-plaque-realm" data-portal-realm>Meadows</span>
+        </span>
+      </button>
       <button type="button" class="scroll-card back-btn story-back" data-story-back hidden>Back</button>
-      <div class="combo-hud" data-combo-hud hidden>
-        <span class="combo-mult" data-combo-mult>2× COMBO</span>
-        <div class="combo-right">
-          <span class="combo-label" data-combo-label>NEXT SURGE 2/10</span>
-          <div class="combo-pips">${Array.from({ length: 10 }, () => '<span class="combo-pip" data-combo-pip></span>').join('')}</div>
+      <div class="hud-top-stack" data-top-stack>
+        <div class="combo-hud" data-combo-hud hidden>
+          <span class="combo-mult" data-combo-mult>2× COMBO</span>
+          <div class="combo-right">
+            <span class="combo-label" data-combo-label>NEXT SURGE 2/10</span>
+            <div class="combo-pips">${Array.from({ length: 10 }, () => '<span class="combo-pip" data-combo-pip></span>').join('')}</div>
+          </div>
+          <div class="combo-decay" data-combo-decay></div>
         </div>
-        <div class="combo-decay" data-combo-decay></div>
+        <div class="frenzy-hud" data-frenzy-hud hidden>
+          <span class="frenzy-label" data-frenzy-label>WILD FRENZY ×2 • 12s</span>
+          <div class="frenzy-decay" data-frenzy-decay></div>
+        </div>
       </div>
-      <div class="outlook-pill" data-outlook-pill hidden>Tap creatures to cleanse • Light up 3 for The Great Weave</div>
+      <div class="outlook-pill" data-outlook-pill hidden>Tap creatures to cleanse • Light 3 for a Triad Burst</div>
       <nav class="nav-dock">${NAV.map(
         (n) =>
           `<button type="button" class="nav-btn" data-tab="${n.id}"><img src="${n.icon}" alt="" /><span>${n.label}</span><span class="nav-dot" data-dot="${n.id}" hidden>!</span></button>`,
@@ -188,18 +218,32 @@ export class HudOverlay {
     this.bookcase = this.root.querySelector('[data-bookcase]')!;
     this.bookcaseCount = this.root.querySelector('[data-bookcase-count]')!;
     this.bookcaseDot = this.root.querySelector('[data-bookcase-dot]')!;
+    this.portal = this.root.querySelector('[data-portal]')!;
+    this.portalPlaque = this.root.querySelector('[data-portal-plaque]')!;
+    this.portalRealm = this.root.querySelector('[data-portal-realm]')!;
     this.outlookPill = this.root.querySelector('[data-outlook-pill]')!;
+    this.topStack = this.root.querySelector('[data-top-stack]')!;
     this.comboHud = this.root.querySelector('[data-combo-hud]')!;
     this.comboMult = this.root.querySelector('[data-combo-mult]')!;
     this.comboLabel = this.root.querySelector('[data-combo-label]')!;
     this.comboPips = Array.from(this.root.querySelectorAll<HTMLElement>('[data-combo-pip]'));
     this.comboDecay = this.root.querySelector('[data-combo-decay]')!;
+    this.frenzyHud = this.root.querySelector('[data-frenzy-hud]')!;
+    this.frenzyLabel = this.root.querySelector('[data-frenzy-label]')!;
+    this.frenzyDecay = this.root.querySelector('[data-frenzy-decay]')!;
 
     this.bookcase.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.bookcase.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       this.handlers.onOpenBestiary();
+    });
+
+    this.portal.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.portal.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.handlers.onOpenPortal();
     });
 
     this.achBanner.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -297,12 +341,7 @@ export class HudOverlay {
     this.openSplash(influenceSplash(amount), bindSimple(onCollect, true));
   }
 
-  showAchievementSplash(opts: {
-    description: string;
-    iconKey?: string;
-    before?: string;
-    after?: string;
-  }): void {
+  showAchievementSplash(opts: Parameters<typeof achievementSplash>[0]): void {
     this.openSplash(achievementSplash(opts), bindSimple());
   }
 
@@ -314,13 +353,11 @@ export class HudOverlay {
     this.openSplash(newGameSplash(), bindSimple(onConfirm));
   }
 
-  showPortalSplash(): void {
-    this.ctx.audio.playSfx('portal', 0.4);
-    this.openSplash(portalSplash(), bindSimple());
-  }
-
-  showLevelUpSplash(reward: number, onContinue: () => void): void {
-    this.openSplash(levelUpSplash(reward), bindSimple(onContinue, true));
+  showLevelUpSplash(
+    opts: Parameters<typeof levelUpSplash>[0],
+    onContinue: () => void,
+  ): void {
+    this.openSplash(levelUpSplash(opts), bindSimple(onContinue, true));
   }
 
   showFeedbackSplash(): void {
@@ -346,15 +383,24 @@ export class HudOverlay {
 
   showCreatureInspectSplash(creature: CreatureDef): void {
     const def = this.ctx.economy.def(creature.helperId);
-    this.openSplash('', bindCreatureInspect(creature, def?.name ?? creature.helperId));
+    const cleansed = this.ctx.state.cleansedCounts[creature.id] ?? 0;
+    this.openSplash('', bindCreatureInspect(creature, def?.name ?? creature.helperId, cleansed));
+  }
+
+  showVariantEncounterSplash(variant: CreatureVariant, creatureId: string): void {
+    this.openSplash('', bindVariantEncounter(variant, creatureId));
   }
 
   isBestiaryOpen(): boolean {
     return this.view === 'bestiary';
   }
 
+  isPortalOpen(): boolean {
+    return this.view === 'portal';
+  }
+
   setBookcaseVisible(visible: boolean): void {
-    this.bookcase.hidden = !visible || this.view === 'bestiary';
+    this.bookcase.hidden = !visible || this.view === 'bestiary' || this.view === 'portal';
     if (!this.bookcase.hidden) {
       const count = unlockedCreatureCount(this.ctx);
       const total = this.ctx.spawn.creatures.length;
@@ -363,15 +409,24 @@ export class HudOverlay {
     }
   }
 
+  setPortalVisible(visible: boolean, unlocked: boolean, region: RegionId): void {
+    this.portal.hidden = !visible || this.view === 'bestiary' || this.view === 'portal';
+    if (!this.portal.hidden) {
+      this.portal.classList.toggle('is-dormant', !unlocked);
+      this.portalPlaque.hidden = !unlocked;
+      this.portalRealm.textContent = REGION_SHORT_TITLES[region];
+    }
+  }
+
   showBestiary(): void {
-    this.view = 'bestiary';
     this.bookcase.hidden = true;
+    this.portal.hidden = true;
     const count = unlockedCreatureCount(this.ctx);
     if (count > this.ctx.state.bestiarySeenCount) {
       this.ctx.state.bestiarySeenCount = count;
       this.ctx.persist();
     }
-    this.stage.innerHTML = bestiaryHtml(this.ctx);
+    this.renderStage('bestiary', bestiaryHtml(this.ctx));
     bindBestiary(
       this.stage,
       this.ctx,
@@ -380,6 +435,17 @@ export class HudOverlay {
         this.showCreatureInspectSplash(creature);
       },
       () => this.handlers.onCloseBestiary(),
+    );
+  }
+
+  showPortal(): void {
+    this.bookcase.hidden = true;
+    this.portal.hidden = true;
+    this.renderStage('portal', portalHtml(this.ctx));
+    bindPortal(
+      this.stage,
+      (region) => this.handlers.onSelectPortalRegion(region),
+      () => this.handlers.onClosePortal(),
     );
   }
 
@@ -419,9 +485,11 @@ export class HudOverlay {
           closeAndMark();
           this.handlers.onTab('outlook');
         });
-        host.querySelector('[data-whats-new-bestiary]')?.addEventListener('click', () => {
-          closeAndMark(true);
-          this.handlers.onOpenBestiary();
+        host.querySelectorAll('[data-whats-new-bestiary]').forEach((el) => {
+          el.addEventListener('click', () => {
+            closeAndMark(true);
+            this.handlers.onOpenBestiary();
+          });
         });
         host.querySelector('[data-whats-new-achievements]')?.addEventListener('click', () => {
           closeAndMark();
@@ -455,6 +523,7 @@ export class HudOverlay {
     this.achChimed = false;
     this.achBanner.classList.remove('is-on');
     this.achBanner.hidden = true;
+    this.topStack.classList.remove('has-ach');
   }
 
   private pauseAchBanner(): void {
@@ -496,6 +565,7 @@ export class HudOverlay {
     this.achBannerIcon.src = next.icon;
     this.achBannerTitle.textContent = next.title;
     this.achBanner.hidden = false;
+    this.topStack.classList.add('has-ach');
     requestAnimationFrame(() => {
       if (this.achBannerActive) this.achBanner.classList.add('is-on');
     });
@@ -517,16 +587,29 @@ export class HudOverlay {
 
   refresh(levelReady: boolean, reading: boolean, chapterReady: boolean): void {
     const s = this.ctx.state;
+    const frenzyMult = this.ctx.economy.frenzyMultiplier();
+    const effectivePps = this.ctx.economy.effectivePassivePerSecond(s);
     this.hudAmt.textContent = formatNumber(s.influence);
-    this.hudRate.textContent = `+${formatNumber(this.ctx.economy.passivePerSecond(s))}/sec`;
+    this.hudRate.textContent =
+      frenzyMult > 1
+        ? `+${formatNumber(effectivePps)}/sec (×${frenzyMult})`
+        : `+${formatNumber(effectivePps)}/sec`;
+    this.hudRate.classList.toggle('is-frenzy', frenzyMult > 1);
     this.hudLvl.textContent = `LVL ${s.playerLevel}`;
     this.hudUp.hidden = !levelReady;
     this.xpFill.style.width = `${Math.min(100, (s.totalInfluenceEarned / Math.max(1, s.experienceRequired)) * 100)}%`;
+    const locked = this.ctx.economy.isManaLocked();
     const buffOn = s.buffRemaining > 0;
-    this.manaBar.hidden = buffOn;
-    this.buff.hidden = !buffOn;
-    if (buffOn) this.buff.textContent = `${Math.ceil(s.buffRemaining)}s`;
-    else this.manaFill.style.width = `${Math.min(100, (s.mana / Math.max(1, s.manaMax)) * 100)}%`;
+    this.manaBar.hidden = locked || buffOn;
+    this.buff.hidden = !locked && !buffOn;
+    this.buff.classList.toggle('is-locked', locked);
+    if (locked) {
+      this.buff.textContent = `✕ LOCKED ${Math.ceil(this.ctx.economy.manaLockRemaining)}s`;
+    } else if (buffOn) {
+      this.buff.textContent = `∞ MANA ${Math.ceil(s.buffRemaining)}s`;
+    } else {
+      this.manaFill.style.width = `${Math.min(100, (s.mana / Math.max(1, s.manaMax)) * 100)}%`;
+    }
     this.setDot('achievements', this.ctx.economy.anyClaimable(s));
     this.setDot('scene', chapterReady);
     this.setDot('shop', this.ctx.economy.anyAffordableHelper(s, reading));
@@ -547,14 +630,29 @@ export class HudOverlay {
     this.hudAmt.animate(keyframes, opts);
   }
 
+  private renderStage(
+    view: TabId | 'credits' | 'bestiary' | 'portal',
+    html: string,
+    preserveScroll = this.view === view,
+  ): void {
+    const scrollTop = preserveScroll
+      ? (this.stage.querySelector<HTMLElement>('.scroll-body')?.scrollTop ?? 0)
+      : 0;
+    this.view = view;
+    this.stage.innerHTML = html;
+    if (scrollTop > 0) {
+      const body = this.stage.querySelector<HTMLElement>('.scroll-body');
+      if (body) body.scrollTop = scrollTop;
+    }
+  }
+
   clearStage(): void {
     this.view = null;
     this.stage.replaceChildren();
   }
 
   showSettings(): void {
-    this.view = 'settings';
-    this.stage.innerHTML = settingsHtml(this.ctx);
+    this.renderStage('settings', settingsHtml(this.ctx));
     bindSettings(this.stage, this.ctx, {
       onWhatsNew: () => this.showWhatsNewSplash(false),
       onCredits: () => this.showCredits(),
@@ -564,15 +662,15 @@ export class HudOverlay {
   }
 
   showTomes(): void {
-    this.view = 'shop';
-    this.stage.innerHTML = tomesHtml(this.ctx);
+    this.renderStage('shop', tomesHtml(this.ctx));
     bindTomes(this.stage, this.handlers.onBuyHelper);
   }
 
   showRewards(subTab?: RewardsSubTab): void {
-    if (subTab) this.rewardsSubTab = subTab;
-    this.view = 'achievements';
-    this.stage.innerHTML = rewardsHtml(this.ctx, this.rewardsSubTab);
+    const nextSubTab = subTab ?? this.rewardsSubTab;
+    const sameView = this.view === 'achievements' && this.rewardsSubTab === nextSubTab;
+    this.rewardsSubTab = nextSubTab;
+    this.renderStage('achievements', rewardsHtml(this.ctx, this.rewardsSubTab), sameView);
     bindRewards(
       this.stage,
       (id, meta) => {
@@ -581,17 +679,16 @@ export class HudOverlay {
         this.showRewards();
         this.handlers.onClaimReward(claimInfo(id, this.ctx, meta));
       },
-      (nextSubTab) => {
-        if (this.rewardsSubTab === nextSubTab) return;
+      (next) => {
+        if (this.rewardsSubTab === next) return;
         this.ctx.audio.playSfx('ui-tap', 0.22);
-        this.showRewards(nextSubTab);
+        this.showRewards(next);
       },
     );
   }
 
   showCredits(): void {
-    this.view = 'credits';
-    this.stage.innerHTML = creditsHtml();
+    this.renderStage('credits', creditsHtml());
     this.stage.querySelector('[data-credits-feedback]')?.addEventListener('click', () => {
       this.ctx.audio.playSfx('ui-tap', 0.22);
       openFeedback('credits', this.ctx.state.playerLevel);
@@ -608,7 +705,8 @@ export class HudOverlay {
       this.view === 'shop' ||
       this.view === 'achievements' ||
       this.view === 'credits' ||
-      this.view === 'bestiary'
+      this.view === 'bestiary' ||
+      this.view === 'portal'
     ) {
       return;
     }
@@ -616,8 +714,7 @@ export class HudOverlay {
       if (this.view === 'scene') this.clearStage();
       return;
     }
-    this.view = 'scene';
-    this.stage.innerHTML = chapterHtml(chapter, locked);
+    this.renderStage('scene', chapterHtml(chapter, locked), false);
     this.stage.querySelector('[data-chapter]')?.addEventListener('click', () => this.handlers.onChapter());
   }
 
@@ -647,11 +744,9 @@ export class HudOverlay {
     steps: number;
     decayRatio: number;
     surgeUnlocked: boolean;
-    bannerOpen?: boolean;
   }): void {
     this.comboHud.hidden = !opts.visible;
     if (!opts.visible) return;
-    this.comboHud.classList.toggle('has-banner', !!opts.bannerOpen);
     this.comboHud.classList.toggle('is-max', opts.multiplier >= 5 || opts.steps === 10);
     this.comboMult.textContent = `${opts.multiplier}× COMBO`;
     const burstName = opts.surgeUnlocked ? 'ARCANE SURGE' : 'SPELL BURST';
@@ -663,23 +758,53 @@ export class HudOverlay {
     this.comboDecay.style.transform = `scaleX(${opts.decayRatio.toFixed(3)})`;
   }
 
+  setFrenzyHud(opts: {
+    visible: boolean;
+    multiplier: number;
+    remainingSeconds: number;
+    decayRatio: number;
+  }): void {
+    this.frenzyHud.hidden = !opts.visible;
+    if (!opts.visible) return;
+    this.frenzyLabel.textContent = `WILD FRENZY ×${opts.multiplier} • ${Math.ceil(opts.remainingSeconds)}s`;
+    this.frenzyDecay.style.transform = `scaleX(${opts.decayRatio.toFixed(3)})`;
+  }
+
   setOutlookPill(
     visible: boolean,
-    mode: 'normal' | 'corrupted' | 'vessel',
+    mode: 'normal' | CreatureVariant,
   ): void {
     this.outlookPill.hidden = !visible;
     if (!visible) return;
-    this.outlookPill.classList.toggle('is-blighted', mode === 'corrupted');
+    this.outlookPill.classList.toggle('is-blighted', mode === 'blighted');
     this.outlookPill.classList.toggle('is-vessel', mode === 'vessel');
-    if (mode === 'vessel') {
-      this.outlookPill.textContent =
-        'Ancient Vessel • Catch it 3× before it escapes!';
-    } else if (mode === 'corrupted') {
-      this.outlookPill.textContent =
-        'Corrupted creature • Tap 3× to cleanse';
-    } else {
-      this.outlookPill.textContent =
-        'Tap creatures to cleanse • Light 3 for The Great Weave';
+    this.outlookPill.classList.toggle('is-volatile', mode === 'volatile');
+    this.outlookPill.classList.toggle('is-phasing', mode === 'phasing');
+    this.outlookPill.classList.toggle('is-siphon', mode === 'siphon');
+    switch (mode) {
+      case 'volatile':
+        this.outlookPill.textContent =
+          "Unstable • Don't tap! Plant a Bloom Rune ahead";
+        break;
+      case 'phasing':
+        this.outlookPill.textContent =
+          'Phantom • Tap 2× while solid, wait if faded';
+        break;
+      case 'siphon':
+        this.outlookPill.textContent =
+          'Leech • Tap 2× fast to stop the drain!';
+        break;
+      case 'vessel':
+        this.outlookPill.textContent =
+          'Golden • Catch it 3× before it escapes!';
+        break;
+      case 'blighted':
+        this.outlookPill.textContent = 'Corrupted • Tap 3× to cleanse';
+        break;
+      default:
+        this.outlookPill.textContent =
+          'Tap creatures to cleanse • Light 3 for a Triad Burst';
+        break;
     }
   }
 

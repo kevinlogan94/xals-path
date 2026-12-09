@@ -1,5 +1,5 @@
 import type { Sfx } from '../systems/AudioSystem';
-import type { CreatureDef, RegionId } from '../types';
+import type { CreatureDef, CreatureVariant, RegionId } from '../types';
 import { formatNumber } from '../utils/format';
 import { creatureFirstFrame, creatureRun } from '../scenes/play/splash/creatureSplash';
 
@@ -70,6 +70,8 @@ export function achievementSplash(opts: {
   iconKey?: string;
   before?: string;
   after?: string;
+  kicker?: string;
+  title?: string;
 }): string {
   const src = opts.iconKey ? ICONS[opts.iconKey] : '';
   const delta =
@@ -77,8 +79,8 @@ export function achievementSplash(opts: {
       ? `<p class="splash-stat">${opts.before}  &gt;&gt;  ${opts.after}</p>`
       : '';
   return shell(
-    'Milestone',
-    'Reward Received',
+    opts.kicker ?? 'Goal Complete',
+    opts.title ?? 'Reward Claimed',
     `${src ? `<img class="splash-icon" src="${src}" alt="" />` : ''}
     <p class="splash-copy">${splashDescription(opts.description)}</p>
     ${delta}
@@ -88,17 +90,20 @@ export function achievementSplash(opts: {
 
 export function buffSplash(): string {
   return shell(
-    'Blessing of the Gods',
-    'Yes!! Way to go!!',
-    `<p class="splash-stat">15 Seconds</p>${collect()}`,
+    'Temporary Boost',
+    "Sky's Grace",
+    `<p class="splash-copy">Infinite mana and max 5x combo with Arcane Surge for 15 seconds.</p>
+    <p class="splash-stat">15 Seconds</p>
+    ${collect()}`,
   );
 }
 
 export function newGameSplash(): string {
   return shell(
-    'Ritual Reset',
+    'Reset Progress',
     'New Game',
-    `<p class="splash-copy">Restart the game from the very beginning.</p>
+    `<p class="splash-copy">Start over from Level 1. Your Influence, Tomes, Goals, and story progress will reset.</p>
+    <p class="whats-new-callout">Your Achievements and Story completion count stay unlocked.</p>
     <div class="splash-actions">
       <button type="button" class="ritual-btn" data-splash-go>Start a New Game</button>
       <button type="button" class="scroll-card back-btn" data-splash-close>Back</button>
@@ -106,26 +111,30 @@ export function newGameSplash(): string {
   );
 }
 
-export function portalSplash(): string {
+export function levelUpSplash(opts: {
+  nextLevel: number;
+  reward: number;
+  unlocks: string[];
+}): string {
+  const pills =
+    opts.unlocks.length > 0
+      ? `<div class="splash-meta-pills">${opts.unlocks
+          .map((u) => `<span class="splash-pill amber">Unlocked: ${u}</span>`)
+          .join('')}</div>`
+      : '';
   return shell(
-    'The Path Closes',
-    'Portal',
-    `<p class="splash-copy">The path closes… The portal opens.</p>${back()}`,
-  );
-}
-
-export function levelUpSplash(reward: number): string {
-  return shell(
-    'Level Up Rewards',
     'Level Up',
-    `<p class="splash-stat">${formatNumber(reward)} influence</p>${collect()}`,
+    `Level ${opts.nextLevel}`,
+    `<p class="splash-stat">+${formatNumber(opts.reward)} Influence</p>
+    ${pills}
+    ${collect()}`,
   );
 }
 
 export function feedbackSplash(): string {
   return shell(
-    "Traveler's Counsel",
-    'Thanks for Playing',
+    'Feedback',
+    'Share Feedback',
     `<img class="splash-icon" src="${ICONS['ui-reward-star']}" alt="" />
     <p class="splash-copy">Enjoying Xal's Path so far? Take a quick survey to share what you think and what we can do better.</p>
     <div class="splash-actions">
@@ -175,6 +184,84 @@ function renderWhatsNewCard(c: WhatsNewCardSpec, clickable = true): string {
 export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
   const entries: WhatsNewEntrySpec[] = [
     {
+      id: 'clarity-v1',
+      heroIcon: './assets/ui/OutlookFlower.png',
+      intro:
+        "We updated screen names, labels, and descriptions across Xal's Path so it is always clear what each area and reward does.",
+      cards: [
+        {
+          icon: './assets/ui/Portal2.png',
+          title: 'Clearer Navigation',
+          hint: 'Outlook is now Wilds, Xal is now Tower, and repeatable rewards are now Goals next to permanent Achievements.',
+        },
+        {
+          icon: './assets/ui/Tomes.png',
+          title: 'Plain Rules First',
+          hint: 'Tomes, Goals, Achievements, and Settings now show plain instructions at the top alongside lore.',
+        },
+        {
+          icon: './assets/ui/reward-star.png',
+          title: 'Better Popups & Progress',
+          hint: "Level Up, Sky's Grace, and Achievement cards now explain exact boosts, unlocks, and progress.",
+        },
+      ],
+      listSummaryCard: {
+        icon: './assets/ui/OutlookFlower.png',
+        title: 'Clearer Labels & Guides',
+        hint: 'Outlook is now Wilds, Xal is now Tower, Milestones are now Goals, and modals now explain every boost and unlock clearly.',
+      },
+    },
+    {
+      id: 'bestiary-counters-v1',
+      heroIcon: './assets/ui/Tomes.png',
+      intro:
+        'Xal now tallies every creature you cleanse in the wilds. Open the Bestiary anytime to track your counts per species.',
+      cta: opts.canViewBestiary
+        ? { label: 'View Bestiary', attr: 'data-whats-new-bestiary' }
+        : undefined,
+      cards: [
+        {
+          icon: './assets/ui/Tomes.png',
+          title: 'Bestiary Cleanse Counters',
+          hint: 'See how many of each creature you have cleansed in the Bestiary list and creature lore cards.',
+          actionAttr: 'data-whats-new-bestiary',
+          enabled: opts.canViewBestiary,
+        },
+      ],
+    },
+    {
+      id: 'variants-v1',
+      intro:
+        'The corruption across the realm is growing bolder. New mid-late threats now challenge your aim, timing, and focus for much bigger rewards.',
+      cta: opts.canViewOutlook
+        ? { label: 'Open Wilds', attr: 'data-whats-new-outlook' }
+        : undefined,
+      cards: [
+        {
+          icon: './assets/ui/OutlookFlower.png',
+          title: 'New Creature Variants (Lvl 12-17)',
+          hint: 'Face Unstable, Phantom, and Leech creatures as you level up, with visual guides on your first encounter.',
+        },
+        {
+          icon: './assets/ui/influence.png',
+          title: 'Wild Frenzy Multiplier',
+          hint: 'Outsmart these threats to spark Wild Frenzy, stacking up to 8× all live Influence and XP for 12 seconds.',
+        },
+        {
+          icon: './assets/ui/manaIcon.png',
+          title: 'Watch Your Taps',
+          hint: 'Tripping an Unstable or faded Phantom briefly locks your mana and cools your multiplier.',
+        },
+      ],
+      listSummaryCard: {
+        icon: './assets/ui/OutlookFlower.png',
+        title: 'Creature Variants & Wild Frenzy',
+        hint: 'Face new Unstable, Phantom, and Leech threats (Lvl 12-17) to stack up to 8× Wild Frenzy across all live Influence and XP.',
+        actionAttr: 'data-whats-new-outlook',
+        enabled: opts.canViewOutlook,
+      },
+    },
+    {
       id: 'fold-v1',
       heroIcon: './assets/ui/Portal2.png',
       intro:
@@ -183,16 +270,16 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
         {
           icon: './assets/ui/Portal2.png',
           title: 'Foldable Display Support',
-          hint: 'Tailored layout for unfolded screens—full-bleed realm art with centered chapter cards, scrolls, and dialogue.',
+          hint: 'Tailored layout for unfolded screens: full-bleed realm art with centered chapter cards, scrolls, and dialogue.',
         },
       ],
     },
     {
       id: 'outlook-v1',
       intro:
-        'The valley is alive with running creatures, spell combos, and cleansing magic.',
+        'The Wilds are alive with running creatures, spell combos, and cleansing magic.',
       cta: opts.canViewOutlook
-        ? { label: 'Enter the Valley', attr: 'data-whats-new-outlook' }
+        ? { label: 'Open Wilds', attr: 'data-whats-new-outlook' }
         : undefined,
       cards: [
         {
@@ -202,8 +289,8 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
         },
         {
           icon: './assets/ui/OutlookFlower.png',
-          title: 'Cleansing & The Great Weave',
-          hint: 'Tap running creatures or plant Bloom Runes in their path to cleanse them. Light up 3 at once to link The Great Weave (+10× burst!).',
+          title: 'Cleansing & Triad Burst',
+          hint: 'Tap running creatures or plant Bloom Runes in their path to cleanse them. Light up 3 at once to link a Triad Burst (+10× burst!).',
         },
         {
           icon: './assets/ui/tomes/lightning.png',
@@ -213,8 +300,8 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
       ],
       listSummaryCard: {
         icon: './assets/ui/OutlookFlower.png',
-        title: 'Living Valley & Spell Weaving',
-        hint: 'Build 5× spell combos, cleanse running & corrupted beasts, link 3 for The Great Weave, and unlock chapter mana powers.',
+        title: 'Living Wilds & Spell Weaving',
+        hint: 'Build 5× spell combos, cleanse running & corrupted beasts, link 3 for a Triad Burst, and unlock chapter mana powers.',
         actionAttr: 'data-whats-new-outlook',
         enabled: opts.canViewOutlook,
       },
@@ -236,18 +323,18 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
       id: 'bestiary-v1',
       heroIcon: './assets/ui/Tomes.png',
       intro:
-        'Xal has opened the shelves of his study. Inspect the Bestiarum anytime from his tower to revisit every creature you have cleansed.',
+        'Xal has opened the shelves of his study. Inspect the Bestiary anytime from the Tower to revisit every creature you have cleansed.',
       callout:
         opts.creaturesUnlocked > 0
-          ? `${opts.creaturesUnlocked} / ${opts.creaturesTotal} Creatures already recorded in your Bestiarum!`
+          ? `${opts.creaturesUnlocked} / ${opts.creaturesTotal} Creatures already recorded in your Bestiary!`
           : undefined,
       cta: opts.canViewBestiary
-        ? { label: 'View Bestiarum', attr: 'data-whats-new-bestiary' }
+        ? { label: 'View Bestiary', attr: 'data-whats-new-bestiary' }
         : undefined,
       cards: [
         {
           icon: './assets/ui/Tomes.png',
-          title: 'Sanctum Bestiarum',
+          title: 'Sanctum Bestiary',
           hint: 'Tap the glowing bookcase beside Xal to read creature lore and view their animated forms.',
           actionAttr: 'data-whats-new-bestiary',
           enabled: opts.canViewBestiary,
@@ -257,25 +344,25 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
     {
       id: 'achievements-v1',
       intro:
-        "Recent additions to Xal's Path. Tap a chronicle below to inspect it directly.",
+        "Recent updates to Xal's Path. Tap an update below to jump straight to it.",
       callout:
         opts.achievementsUnlocked > 0
           ? `${opts.achievementsUnlocked}/${opts.achievementsTotal} Achievements already recorded from your journey!`
           : undefined,
       cta: opts.canViewAchievements
-        ? { label: 'View Trophies', attr: 'data-whats-new-achievements' }
+        ? { label: 'View Achievements', attr: 'data-whats-new-achievements' }
         : undefined,
       cards: [
         {
           icon: './assets/ui/trophy.png',
-          title: `12 Legacy Trophies (${opts.achievementsUnlocked}/${opts.achievementsTotal})`,
+          title: `12 Achievements (${opts.achievementsUnlocked}/${opts.achievementsTotal})`,
           hint: 'Earn permanent badges for story chapters, spell mastery, and realm exploration.',
           actionAttr: 'data-whats-new-achievements',
           enabled: opts.canViewAchievements,
         },
         {
           icon: './assets/ui/tomes/rebirth.png',
-          title: 'Cross-Run Progress',
+          title: 'Persistent Progress',
           hint: 'Unlocked achievements and story completion counts persist across New Games.',
         },
       ],
@@ -296,7 +383,7 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
       ? `<button type="button" class="ritual-btn" ${entry.cta.attr}>${entry.cta.label}</button>`
       : '';
     return shell(
-      'Sanctum Chronicle',
+      'Game Updates',
       "What's New",
       `${heroHtml}
       <p class="splash-copy">${entry.intro}</p>
@@ -324,9 +411,9 @@ export function whatsNewSplash(opts: WhatsNewSplashOpts): string {
       : '';
 
   return shell(
-    'Sanctum Chronicle',
+    'Game Updates',
     "What's New",
-    `<p class="splash-copy">Recent additions to Xal's Path. Tap a chronicle below to inspect it directly.</p>
+    `<p class="splash-copy">Recent updates to Xal's Path. Tap an item below to jump straight to it.</p>
     ${calloutHtml}
     <div class="whats-new-list">
       ${active
@@ -353,7 +440,12 @@ export function endGameSplash(): string {
   );
 }
 
-function creaturePanel(creature: CreatureDef, title = 'New Creature Unlocked', helperName?: string): string {
+function creaturePanel(
+  creature: CreatureDef,
+  title = 'New Creature Unlocked',
+  helperName?: string,
+  cleansedCount?: number,
+): string {
   const frame = creatureFirstFrame(creature.id);
   const portrait = frame
     ? `<div class="splash-portrait"><img data-creature-frame src="${frame.src}" alt="" /></div>`
@@ -364,10 +456,20 @@ function creaturePanel(creature: CreatureDef, title = 'New Creature Unlocked', h
         <span class="splash-pill amber">${REGION_NAMES[creature.region]}</span>
       </div>`
     : `<p class="splash-copy">${creature.name}</p>`;
+  const cleanseStat =
+    cleansedCount !== undefined
+      ? `<div class="splash-cleanse-wrap">
+          <span class="splash-cleanse-stat${cleansedCount === 0 ? ' is-zero' : ''}">${
+            cleansedCount === 0
+              ? 'Not yet cleansed'
+              : `Cleansed: ${cleansedCount.toLocaleString('en-US')}`
+          }</span>
+        </div>`
+      : '';
   return shell(
-    'Bestiarum',
+    'Bestiary',
     title,
-    `${portrait}${pills}<p class="splash-copy">${creature.description}</p>${back()}`,
+    `${portrait}${pills}${cleanseStat}<p class="splash-copy">${creature.description}</p>${back()}`,
   );
 }
 
@@ -466,9 +568,13 @@ export function bindCreature(
   };
 }
 
-export function bindCreatureInspect(creature: CreatureDef, helperName: string): SplashBind {
+export function bindCreatureInspect(
+  creature: CreatureDef,
+  helperName: string,
+  cleansedCount: number,
+): SplashBind {
   return (host, close) => {
-    host.innerHTML = creaturePanel(creature, creature.name, helperName);
+    host.innerHTML = creaturePanel(creature, creature.name, helperName, cleansedCount);
     const stopRun = playCreatureRun(host, creature.id);
     bindGo(host, close);
     return () => stopRun();
@@ -480,5 +586,102 @@ export function bindCredits(onFeedback: () => void): SplashBind {
     host.querySelector('[data-credits-feedback]')?.addEventListener('click', onFeedback);
     host.querySelector('[data-credits-close]')?.addEventListener('click', () => close());
     return () => undefined;
+  };
+}
+
+const VARIANT_ENCOUNTER: Record<
+  CreatureVariant,
+  {
+    kicker: string;
+    title: string;
+    lore: string;
+    callout: string;
+    cta: string;
+    pips: number;
+  }
+> = {
+  blighted: {
+    kicker: 'Corruption Spreads',
+    title: 'Corrupted Creature',
+    lore: 'The rot Xal warned you of has reached the wilds, wrapping creatures in dark purple haze.',
+    callout:
+      '<strong>Tap it 3 times</strong> to shatter the purple haze, unleashing a <strong>huge burst of Influence</strong> and leaving it glowing with magic.',
+    cta: 'Cleanse It',
+    pips: 3,
+  },
+  vessel: {
+    kicker: 'Rare Sighting',
+    title: 'Golden Creature',
+    lore: 'As your power deepens, rare creatures gleaming with pure golden light have begun darting through the wilds.',
+    callout:
+      'It leaps away every time you strike. <strong>Catch it 3 times</strong> before it flees for rich bursts of Influence and a <strong>giant jackpot</strong> on the final tap. A 25-spell combo also draws one out.',
+    cta: 'Chase It',
+    pips: 3,
+  },
+  volatile: {
+    kicker: "Barlog's Corruption Deepens",
+    title: 'Unstable Creature',
+    lore: "Barlog's corruption is growing volatile. Some creatures now crackle with unstable crimson energy ready to blow.",
+    callout:
+      "<strong>Don't tap it directly</strong> or it locks your mana for 5s. Instead, <strong>tap the ground ahead of it</strong> to snare it with a <strong>Bloom Rune</strong>, sparking <strong>Wild Frenzy</strong> to multiply all Influence and XP.",
+    cta: 'Trap It',
+    pips: 0,
+  },
+  phasing: {
+    kicker: 'The Wilds Fray',
+    title: 'Phantom Creature',
+    lore: 'The spreading curse is thinning the air itself, letting tainted creatures slip in and out of sight.',
+    callout:
+      '<strong>Tap it twice while solid</strong>. Striking while it is faded locks your mana for 3s. Snaring it fuels <strong>Wild Frenzy</strong>, multiplying everything you earn.',
+    cta: 'Watch Closely',
+    pips: 2,
+  },
+  siphon: {
+    kicker: 'The Curse Pushes Back',
+    title: 'Leech',
+    lore: "Barlog's rot is learning to fight back. Swift, hungry creatures now drain the magic right out of the wilds.",
+    callout:
+      'It snuffs glowing creatures and drains <strong>Wild Frenzy</strong> fast. <strong>Tap it twice quickly</strong> to stop the drain and earn a <strong>double Wild Frenzy boost</strong>.',
+    cta: 'Stop It',
+    pips: 2,
+  },
+};
+
+export function variantEncounterSplash(
+  variant: CreatureVariant,
+  creatureId: string,
+): string {
+  const spec = VARIANT_ENCOUNTER[variant];
+  const frame = creatureFirstFrame(creatureId);
+  const pipsHtml =
+    spec.pips > 0
+      ? `<div class="variant-preview-pips">${Array.from({ length: spec.pips }, () => '<span class="variant-preview-pip"></span>').join('')}</div>`
+      : '';
+  const preview = frame
+    ? `<div class="variant-preview is-${variant}">
+        <span class="variant-preview-ring" aria-hidden="true"></span>
+        ${pipsHtml}
+        <div class="splash-portrait"><img data-creature-frame src="${frame.src}" alt="" /></div>
+      </div>`
+    : '';
+  return shell(
+    spec.kicker,
+    spec.title,
+    `${preview}
+    <p class="splash-copy">${spec.lore}</p>
+    <p class="variant-callout is-${variant}">${spec.callout}</p>
+    ${collect(spec.cta)}`,
+  );
+}
+
+export function bindVariantEncounter(
+  variant: CreatureVariant,
+  creatureId: string,
+): SplashBind {
+  return (host, close) => {
+    host.innerHTML = variantEncounterSplash(variant, creatureId);
+    const stopRun = playCreatureRun(host, creatureId);
+    bindGo(host, close);
+    return () => stopRun();
   };
 }

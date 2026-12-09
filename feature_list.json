@@ -1,13 +1,13 @@
 [
   {
     "category": "functional",
-    "description": "When Xal says \"It is done.\" and the region changes, music stays on the current theme until the player opens Outlook. Opening Outlook, including by tapping the current tab again, then plays that region's track. This is intentional.",
+    "description": "When Xal says \"It is done.\" and the region changes, music stays on the current theme until the player opens the Wilds. Opening the Wilds, including by tapping the current tab again, then plays that region's track. This is intentional.",
     "steps": [
       "Play through a scene until Xal says \"It is done.\" and the region changes",
-      "Confirm the outlook picture updates while the current theme keeps playing",
-      "Open Outlook by tapping the Outlook button",
+      "Confirm the Wilds picture updates while the current theme keeps playing",
+      "Open the Wilds by tapping the Wilds button",
       "Confirm the new region's music starts",
-      "Repeat the scene change, then open Outlook by tapping the current tab again",
+      "Repeat the scene change, then open the Wilds by tapping the current tab again",
       "Confirm the new region's music starts the same way"
     ],
     "passes": true
@@ -28,7 +28,7 @@
     "description": "The blessing is offered once per level, after 200 casts or creature taps. Reaching that count does not open the splash. Leveling up allows the offer again.",
     "steps": [
       "Cast or tap creatures until the count reaches 200 this level",
-      "Confirm the Blessing of the Gods splash does not open",
+      "Confirm the Sky's Grace splash does not open",
       "Confirm another 200 taps this level do not start a second offer",
       "Level up, then reach 200 taps again",
       "Confirm the offer can happen again on the new level"
@@ -37,26 +37,26 @@
   },
   {
     "category": "functional",
-    "description": "While a blessing is offered, a Pegasus flies across the screen. If it is not tapped, it comes back from the other direction and keeps alternating until the player taps it. Tapping it opens the Blessing of the Gods splash.",
+    "description": "While a blessing is offered, a Pegasus flies across the screen. If it is not tapped, it comes back from the other direction and keeps alternating until the player taps it. Tapping it opens the Sky's Grace splash.",
     "steps": [
       "Reach a blessing offer",
       "Confirm a Pegasus flies across the screen",
       "Let it leave without tapping",
       "Confirm it returns from the opposite direction",
       "Confirm it keeps alternating directions until tapped",
-      "Tap the Pegasus and confirm the Blessing splash opens"
+      "Tap the Pegasus and confirm the Sky's Grace splash opens"
     ],
     "passes": true
   },
   {
     "category": "functional",
-    "description": "After the Pegasus flies off one side, it waits about 10 seconds, then flies back from the other side. Leaving Outlook pauses that wait.",
+    "description": "After the Pegasus flies off one side, it waits about 10 seconds, then flies back from the other side. Leaving the Wilds pauses that wait.",
     "steps": [
       "Reach a blessing offer and let the Pegasus fly off the screen",
       "Confirm it stays gone for about 10 seconds",
       "Confirm it then flies back from the opposite direction",
-      "Leave Outlook during a wait",
-      "Confirm the next pass does not start until you are back on Outlook"
+      "Leave the Wilds during a wait",
+      "Confirm the next pass does not start until you are back in the Wilds"
     ],
     "passes": true
   },
@@ -74,9 +74,9 @@
   },
   {
     "category": "functional",
-    "description": "Collect on the Blessing splash starts 15 seconds of infinite mana. The mana bar is replaced by a countdown for those seconds.",
+    "description": "Collect on the Sky's Grace splash starts 15 seconds of infinite mana. The mana bar is replaced by a countdown for those seconds.",
     "steps": [
-      "Open the Blessing of the Gods splash by tapping the Pegasus",
+      "Open the Sky's Grace splash by tapping the Pegasus",
       "Tap Collect",
       "Confirm casts no longer spend mana",
       "Confirm the mana bar shows a countdown from 15s down to 1s",
@@ -86,23 +86,23 @@
   },
   {
     "category": "functional",
-    "description": "During the tutorial, tapping the Xal button in the bottom nav while already on the Xal view stays on that view. On the last tutorial step, the Outlook button is still the way to leave.",
+    "description": "During the tutorial, tapping the Tower button in the bottom nav while already on the Tower view stays on that view. On the last tutorial step, the Wilds button is still the way to leave.",
     "steps": [
-      "Start a new game and stay on the Xal view during the tutorial",
-      "Tap the Xal button in the bottom nav",
-      "Confirm the Xal view stays open and Outlook does not appear",
-      "Finish the tutorial dialogue until the pointer aims at the Outlook button",
-      "Tap the Outlook button and confirm Outlook opens"
+      "Start a new game and stay on the Tower view during the tutorial",
+      "Tap the Tower button in the bottom nav",
+      "Confirm the Tower view stays open and the Wilds do not appear",
+      "Finish the tutorial dialogue until the pointer aims at the Wilds button",
+      "Tap the Wilds button and confirm the Wilds open"
     ],
     "passes": true
   },
   {
     "category": "functional",
-    "description": "After the tutorial, tapping the current bottom-nav tab again opens Outlook.",
+    "description": "After the tutorial, tapping the current bottom-nav tab again opens the Wilds.",
     "steps": [
       "Finish the tutorial",
-      "Open the Xal view, then tap the Xal button again",
-      "Confirm that second tap opens Outlook"
+      "Open the Tower view, then tap the Tower button again",
+      "Confirm that second tap opens the Wilds"
     ],
     "passes": true
   },
@@ -112,31 +112,31 @@
     "steps": [
       "Start a new game and confirm Settings opens",
       "Confirm Rewards stays dim and does not open",
-      "Reach the tome step, then the step where the pointer aims at Outlook",
+      "Reach the tome step, then the step where the pointer aims at Wilds",
       "Confirm Settings still opens and Rewards still does not"
     ],
     "passes": true
   },
   {
     "category": "functional",
-    "description": "Opening Settings during the tutorial does not advance Xal's line. Returning to Xal shows that same line.",
+    "description": "Opening Settings during the tutorial does not advance Xal's line. Returning to the Tower shows that same line.",
     "steps": [
       "Finish Chapter 1 so a tutorial line is showing",
-      "Open Settings, then return to the Xal view",
+      "Open Settings, then return to the Tower view",
       "Confirm the same line is showing and the tutorial has not moved on"
     ],
     "passes": true
   },
   {
     "category": "functional",
-    "description": "During the tutorial, tapping Settings while it is already open returns to the screen they came from. It does not open Outlook.",
+    "description": "During the tutorial, tapping Settings while it is already open returns to the screen they came from. It does not open the Wilds.",
     "steps": [
-      "On the Xal view, open Settings, then tap Settings again",
-      "Confirm the Xal view returns and Outlook does not open",
+      "On the Tower view, open Settings, then tap Settings again",
+      "Confirm the Tower view returns and the Wilds do not open",
       "On the Tomes view during the tome step, open Settings, then tap Settings again",
-      "Confirm the Tomes view returns and Outlook does not open",
-      "While the pointer aims at Outlook, open Settings from the Xal view, then tap Settings again",
-      "Confirm the Xal view returns and the tutorial does not finish"
+      "Confirm the Tomes view returns and the Wilds do not open",
+      "While the pointer aims at Wilds, open Settings from the Tower view, then tap Settings again",
+      "Confirm the Tower view returns and the tutorial does not finish"
     ],
     "passes": true
   },
@@ -144,20 +144,20 @@
     "category": "functional",
     "description": "While Settings is open during the tutorial, the finger points at the nav button for the step they left, not at Settings.",
     "steps": [
-      "Open Settings during tutorial dialogue on Xal",
-      "Confirm the finger points at the Xal button",
+      "Open Settings during tutorial dialogue in the Tower",
+      "Confirm the finger points at the Tower button",
       "Open Settings from Tomes while the tutorial is waiting on the Nature tome",
       "Confirm the finger points at the Tomes button",
-      "Open Settings while the pointer aims at Outlook",
-      "Confirm the finger points at the Outlook button"
+      "Open Settings while the pointer aims at Wilds",
+      "Confirm the finger points at the Wilds button"
     ],
     "passes": true
   },
   {
     "category": "functional",
-    "description": "Barlog only shows on Outlook while chapter 6, Returning Home, is playing.",
+    "description": "Barlog only shows in the Wilds while chapter 6, Returning Home, is playing.",
     "steps": [
-      "Open Outlook when Returning Home is the next chapter and confirm Barlog appears",
+      "Open the Wilds when Returning Home is the next chapter and confirm Barlog appears",
       "Finish that chapter and confirm he leaves",
       "Confirm he does not appear during the tutorial or on any other chapter"
     ],
@@ -174,6 +174,437 @@
       "Buy another first tome and close the splash during the lock shake",
       "Confirm the later sounds do not play"
     ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The first time each special variant (Corrupted, Golden, Unstable, Phantom, Leech) visibly enters the Wilds, a First-Encounter Modal pauses the Wilds and introduces it once per save.",
+    "steps": [
+      "On a fresh save or level 12, 15, or 17 jump, watch an unseen variant enter the Wilds",
+      "Confirm the First-Encounter Modal opens with an animated preview and pauses creatures and timers",
+      "Dismiss the modal and confirm the Wilds resume",
+      "Wait for another spawn of that same variant and confirm the modal does not open again"
+    ],
     "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Legacy saves without seenVariants pre-mark Corrupted at level 2+ and Golden at level 11+, while leaving Unstable, Phantom, and Leech unseen.",
+    "steps": [
+      "Load a save missing seenVariants at level 2 to 10 and confirm Corrupted is pre-marked seen while Golden is unseen",
+      "Load a save missing seenVariants at level 11+ and confirm Corrupted and Golden are pre-marked seen",
+      "Confirm Unstable, Phantom, and Leech remain unseen on legacy saves"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Natural variant spawns follow a split-slot cap: at most one Classic variant (Corrupted or Golden) and at most one Frenzy threat (Unstable, Phantom, or Leech) active at once.",
+    "steps": [
+      "Play in the Wilds at levels 12, 15, and 17+",
+      "Confirm natural spawns never place two Classic variants on screen at the same time",
+      "Confirm natural spawns never place two Frenzy threats on screen at the same time"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "A 25-spell combo still summons a Golden Creature even when a Corrupted creature is already active, as long as no Golden Creature is on screen.",
+    "steps": [
+      "Wait until a Corrupted creature is active in the Wilds at Chapter 3+",
+      "Reach a 25-spell combo",
+      "Confirm a Golden Creature spawns alongside the Corrupted creature"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "At level 12+, a Frenzy threat spawns within 8.5 seconds of Wilds play whenever no Frenzy threat is active.",
+    "steps": [
+      "Play in the Wilds at level 12, 15, or 17+ with no Frenzy threat on screen",
+      "Wait up to 8.5 seconds while creatures spawn",
+      "Confirm an unlocked Frenzy threat (Unstable, Phantom, or Leech) spawns"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Simultaneous special variants spawn in separated vertical lanes, and Golden Creatures dodge away from an active Unstable Creature.",
+    "steps": [
+      "Have two special variants active in the Wilds at the same time",
+      "Confirm they spawn in separated vertical lanes",
+      "Tap a Golden Creature while an Unstable Creature is active and confirm the Golden Creature leaps away from the Unstable lane"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Unstable Creature (level 12+) ignores Arcane Surge and Triad Burst secondary arcs.",
+    "steps": [
+      "Have an Unstable Creature active in the Wilds at level 12+",
+      "Trigger Arcane Surge or a Triad Burst",
+      "Confirm the Unstable Creature is neither detonated nor trapped by the arcs"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Planting a ground spell flower ahead of an Unstable Creature traps it after its 0.6s grace period and sparks Wild Frenzy.",
+    "steps": [
+      "Have an Unstable Creature running across the Wilds at level 12+",
+      "Tap the ground ahead of its path to plant a spell flower",
+      "Confirm walking over the flower traps the Unstable Creature, makes it glow, and adds a Wild Frenzy stack"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Directly tapping an Unstable Creature after its 0.6s spawn grace detonates it and triggers a 5s Mana-Lock.",
+    "steps": [
+      "Wait at least 0.6s after an Unstable Creature spawns in the Wilds",
+      "Tap the Unstable Creature directly",
+      "Confirm it detonates and disappears, and triggers a 5s Mana-Lock"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Phantom Creature (level 15+) ignores Arcane Surge, Triad Burst secondary arcs, and ground spell flowers.",
+    "steps": [
+      "Have a Phantom Creature active in the Wilds at level 15+",
+      "Trigger Arcane Surge, Triad Burst, and plant a spell flower in its path",
+      "Confirm none of them crack its shields or clear it"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Tapping a Phantom Creature while faded triggers a 3s Mana-Lock without cracking its shields.",
+    "steps": [
+      "Wait for a Phantom Creature to turn faded in the Wilds",
+      "Tap it while faded",
+      "Confirm a 3s Mana-Lock triggers and its shield count does not drop"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Tapping a Phantom Creature twice while solid clears it, makes it glow, and adds a Wild Frenzy stack.",
+    "steps": [
+      "Tap a Phantom Creature once while solid and confirm 1 shield cracks",
+      "Tap it a second time while solid",
+      "Confirm it clears, begins glowing, and adds a Wild Frenzy stack"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Leech (level 17+) absorbs Arcane Surge, eats spell flowers without taking damage, snuffs nearby glowing creatures, and drains Wild Frenzy at 2x speed.",
+    "steps": [
+      "Have a Leech active alongside glowing creatures and an active Wild Frenzy timer",
+      "Trigger Arcane Surge and plant a spell flower in its path, confirming neither damages the Leech",
+      "Confirm the Leech snuffs glowing creatures with teal arcs and drains Wild Frenzy twice as fast"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Tapping a Leech twice clears it and grants +2 Wild Frenzy stacks.",
+    "steps": [
+      "Encounter a Leech in the Wilds at level 17+",
+      "Tap the Leech twice",
+      "Confirm it clears, stops draining, and adds +2 Wild Frenzy stacks"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Wild Frenzy stacks 2x, 3x, 5x, and 8x for 12s on all live Influence and XP, while excluding offline, level-up, and achievement payouts.",
+    "steps": [
+      "Clear Frenzy threats in succession and confirm Wild Frenzy stacks 2x, 3x, 5x, up to 8x and refreshes to 12s",
+      "Confirm casts, creature taps, glowing ticks, and the HUD per-second rate reflect the multiplier",
+      "Confirm offline, level-up, and achievement rewards still pay out at the base passive rate"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Active timers (Wild Frenzy, Sky's Grace, combo, Mana-Lock) pause while a modal or Barlog dialogue is open, and passive income drops to base rate while paused.",
+    "steps": [
+      "Activate Wild Frenzy (or Sky's Grace) and open a splash modal or trigger Barlog dialogue",
+      "Confirm the active timer does not tick down while paused",
+      "Confirm passive income does not pay out at the Wild Frenzy multiplier while paused, and timers resume on close"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Mana-Lock in normal play empties mana, resets combo, drops 1 Wild Frenzy stack, reduces casts to 1x, and shows a crimson LOCKED countdown.",
+    "steps": [
+      "Build a combo and Wild Frenzy stack, then trigger Mana-Lock in normal play",
+      "Confirm mana empties, combo resets, 1 Wild Frenzy stack drops, and casts deal 1x",
+      "Confirm the mana slot shows crimson LOCKED Xs until it expires, then mana regens normally"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Mana-Lock during Sky's Grace shows the same crimson LOCKED countdown, drops casts to 1x without spending stored mana, and resumes Sky's Grace if time remains.",
+    "steps": [
+      "Activate Sky's Grace and trigger Mana-Lock during it",
+      "Confirm crimson LOCKED Xs replaces the Sky's Grace countdown and casts deal 1x without spending stored mana",
+      "Wait for Mana-Lock to expire while Sky's Grace still has time left and confirm free 5x Sky's Grace casting resumes"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Cleansing a creature (tap, Bloom Rune, Arcane Surge, or variant clear) increments its Bestiary species count and header total by 1.",
+    "steps": [
+      "Note a creature's Bestiary count and the Bestiary header total",
+      "Cleanse that creature via direct tap, Bloom Rune, Arcane Surge, or variant clear",
+      "Confirm both the species count and the Bestiary header total increase by 1"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Re-cleansing a creature after a Leech snuffs it does not double-count the same spawn.",
+    "steps": [
+      "Spawn a creature and let a Leech snuff it after initial progress or cleanse state",
+      "Cleanse the re-corrupted creature",
+      "Open the Bestiary and confirm the same spawn did not increment its cleansed count twice"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Tapping an Unstable creature directly to detonate it does not increment its Bestiary cleansed count.",
+    "steps": [
+      "Note an Unstable creature's Bestiary cleansed count",
+      "Tap the Unstable creature directly to detonate it",
+      "Open the Bestiary and confirm its cleansed count did not increase"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Bestiary unlocked rows display a right-aligned cleansed counter (muted 0, exact integers up to 9,999, compact K/M at 10,000+).",
+    "steps": [
+      "Open the Bestiary with an unlocked creature at 0 cleansed and confirm its row shows a muted 0 above CLEANSED",
+      "Check unlocked rows with counts from 1 to 9,999 and confirm exact comma-formatted integers appear",
+      "Check unlocked rows at 10,000+ and confirm counts compact to K or M"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Bestiary locked and silhouette rows continue showing Lvl X or Not Owned with no cleanse counter.",
+    "steps": [
+      "Open the Bestiary while locked and silhouette creatures are present",
+      "Confirm locked rows show Lvl X and silhouette rows show Not Owned",
+      "Confirm no cleanse counter is displayed on locked or silhouette rows"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Creature Inspect displays the exact cleansed count (Cleansed: N, or muted Not yet cleansed at 0) below the tome and region pills.",
+    "steps": [
+      "Tap an unlocked Bestiary row with 0 cleansed and confirm Creature Inspect shows muted Not yet cleansed below the tome and region pills",
+      "Cleanse that creature and reopen its Creature Inspect card",
+      "Confirm it displays Cleansed: N with exact comma formatting below the pills"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "First-time creature unlock reveals omit the cleansed counter.",
+    "steps": [
+      "Buy a new tome to trigger a first-time creature unlock reveal",
+      "Inspect the unlock card below the tome and region pills",
+      "Confirm no cleansed counter appears during the unlock reveal"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Starting a New Game resets all Bestiary cleansed counts to 0.",
+    "steps": [
+      "Cleanse several creatures so Bestiary counts are greater than 0",
+      "Start a New Game from Settings and unlock a tome",
+      "Open the Bestiary and confirm all cleansed counts start at 0"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Returning saves see the Bestiary Cleanse Counters entry in What's New with a working View Bestiary action.",
+    "steps": [
+      "Load an existing save that has not seen bestiary-counters-v1",
+      "Confirm What's New presents Bestiary Cleanse Counters",
+      "Tap View Bestiary and confirm the Bestiary modal opens"
+    ],
+    "passes": false
+  },
+  {
+    "category": "functional",
+    "description": "Buying a tome on the Tomes panel keeps the current scroll position so players can purchase repeatedly without scrolling back down.",
+    "steps": [
+      "Open the Tomes panel and scroll down to a lower tome",
+      "Buy the tome and confirm the scroll position does not reset to the top",
+      "Tap the same tome again without scrolling and confirm another purchase succeeds"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Same-view refreshes on the Rewards panel preserve scroll position, while switching between Goals and Achievements resets scroll to the top.",
+    "steps": [
+      "Open Rewards, scroll down, and claim a goal or trigger an achievement unlock",
+      "Confirm the list stays at the current scroll position",
+      "Switch between the Goals and Achievements sub-tabs and confirm scroll resets to the top"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Tomes, Goals, Achievements, Bestiary, and Portal headers show a 1-line plain Nunito instruction above a 1-line italic flavor line on mobile.",
+    "steps": [
+      "Open Tomes, Goals, Achievements, Bestiary, and Portal on a mobile viewport",
+      "Confirm each header displays a short 1-line Nunito instruction above a 1-line italic flavor line"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Settings header shows only the 1-line plain instruction with no flavor line.",
+    "steps": [
+      "Open Settings on a mobile viewport",
+      "Confirm the header shows only the 1-line plain instruction with no italic flavor line"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Bottom navigation tabs use the labels Settings, Rewards, Wilds, Tower, and Tomes.",
+    "steps": [
+      "Inspect the five bottom navigation tabs",
+      "Confirm their labels are Settings, Rewards, Wilds, Tower, and Tomes"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Rewards uses Goals and Achievements sub-tabs with Progress Rewards and Lifetime Progress kickers and no Milestones or Trophies labels.",
+    "steps": [
+      "Open Rewards and confirm the sub-tabs are Goals and Achievements",
+      "Confirm the Goals screen uses the Progress Rewards kicker and Achievements uses the Lifetime Progress kicker with no Milestones or Trophies labels"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Each Tome row displays the creature and Realm it unlocks before first purchase (Unlocks [Creature] (Realm)) and updates to [Creature] • Realm once owned.",
+    "steps": [
+      "Open Tomes with at least one unowned Tome and confirm its row reads Unlocks [Creature] (Realm)",
+      "Buy the first copy of that Tome",
+      "Confirm the row updates immediately to [Creature] • Realm"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Hour-based Goals display the calculated (+Influence) payout based on passive Tome rate.",
+    "steps": [
+      "Open Rewards -> Goals while owning at least one Tome",
+      "Confirm the 1h and 10h Tome Influence goals display the calculated (+Influence) payout"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The spell goal uses 15x Influence per tap and /tap wording on the claim splash.",
+    "steps": [
+      "Open Rewards -> Goals and inspect the spell goal",
+      "Confirm it shows 15x Influence per tap and its claim splash uses /tap"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Locked multi-step Achievements display a progress bar and a current/target pill alongside plain unlock instructions.",
+    "steps": [
+      "Open Rewards -> Achievements while multi-step badges (Caster, Collector, Guardian, End of an Age, Master, Cycle) are locked",
+      "Confirm each displays a progress bar and a current/target pill on the right",
+      "Confirm each description uses plain wording referencing Goals, Tower chapters, or Tomes"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The Sky's Grace popup explains infinite mana, max 5x combo, and Arcane Surge for 15 seconds.",
+    "steps": [
+      "Tap a flying Pegasus to open the Sky's Grace splash",
+      "Confirm it states infinite mana and max 5x combo with Arcane Surge for 15 seconds"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The active top HUD buff indicator displays ∞ MANA Xs while Sky's Grace is active.",
+    "steps": [
+      "Tap Collect on the Sky's Grace splash",
+      "Confirm the top HUD buff indicator displays ∞ MANA Xs while Sky's Grace is active"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The Level Up splash displays the new level number, Influence reward, and amber pills for any Tome or Tower chapter unlocked at that level.",
+    "steps": [
+      "Reach full XP at a level that unlocks a new Tome or Chapter and tap the level chip",
+      "Confirm the Level Up modal title shows Level N and +X Influence",
+      "Confirm amber pills list every Tome and Tower chapter unlocked at that level"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "The New Game confirmation states what resets and explicitly reassures players that Achievements and Story completion count stay unlocked.",
+    "steps": [
+      "Open Settings and tap New Game",
+      "Confirm the kicker reads Reset Progress and the copy lists what resets (Influence, Tomes, Goals, story progress)",
+      "Confirm the callout states that Achievements and Story completion count stay unlocked"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Chapter 2-4 cards in the Tower preview +100 Mana and their specific power unlock (Arcane Surge, Portal, or Total Extraction).",
+    "steps": [
+      "Inspect Chapter 2, 3, and 4 cards in the Tower",
+      "Confirm each card previews +100 Mana and its specific unlock (Arcane Surge, Portal, or Total Extraction)"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Chapter 2-4 completion popups use the Chapter Reward kicker.",
+    "steps": [
+      "Complete Chapter 2, 3, or 4",
+      "Confirm its reward popup uses the Chapter Reward kicker"
+    ],
+    "passes": true
+  },
+  {
+    "category": "functional",
+    "description": "Returning saves see the clarity-v1 What's New update under the Game Updates kicker explaining the renamed screens and clearer modal guides.",
+    "steps": [
+      "Load an existing save that has not seen clarity-v1",
+      "Confirm What's New opens under the Game Updates kicker",
+      "Confirm the clarity-v1 cards explain the renamed tabs (Wilds, Tower, Goals), plain-first headers, and updated popups"
+    ],
+    "passes": true
   }
 ]

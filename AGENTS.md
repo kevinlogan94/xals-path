@@ -28,14 +28,22 @@ Use pnpm at the repo root (not npm or yarn).
 
 ## Commit messages
 
-When the user asks for a commit, start the subject line with a [gitmoji](https://gitmoji.dev/) shortcode, then a short message. The gitmoji must be the very first thing in the subject (no `feat(scope):` or other prefix before it).
+When the user asks for a commit, use [Conventional Commits](https://www.conventionalcommits.org/) format: `type: short description` or `type(scope): short description` (for example `feat`, `fix`, `docs`, `refactor`, `style`, `chore`).
 
-Examples from this repo: `:sound: warm the cast and creature tap sparks`, `:rewind: restore the original chapter dialogue`, `:sparkles: add project showcase section`.
+Examples: `feat(ui): clarify modal headers and labels`, `fix(hud): preserve modal scroll position`, `docs: update terminology guide`.
 
 ## Intentional behavior
 
-`feature_list.json` lists play behaviors and how to check them. Entries with `"passes": true` are intentional. Only change `passes` after you have verified the steps. Read it before changing related play flow.
+`feature_list.json` lists play behaviors and how to check them. Entries with `"passes": true` are intentional. Only change `passes` after you have verified the steps. Read it before changing related play flow. Keep entries granular: each object should test one simple, focused behavior rather than bundling multiple cases into one entry.
 
 ## Scene colocation
 
 Keep scene-specific UI and helpers next to the scene that uses them under `src/scenes/`. Shared systems live in `src/systems/`, shared data in `src/data/`. Move code to the closest shared parent only when multiple scenes use it.
+
+## No em dashes
+
+Do not use em dashes in player-facing copy, docs, or comments. Use periods, commas, colons, or hyphens instead.
+
+## Plain UI first, flavor second
+
+Keep navigation, utility screens, and mechanical rules plain and direct. Put lore or flavor second, styled muted and italic below the plain instruction (matching the `.modal-instruction` and `.modal-flavor` two-line header pattern). Never bury mechanics inside lore prose. Follow the approved game terms in `docs/terminology.md` for all player-facing copy.

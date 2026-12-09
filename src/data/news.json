@@ -5,15 +5,15 @@
   },
   {
     "id": "Outlook",
-    "message": "Here, you can see the full view of the land outside of Xal's study."
+    "message": "Here in the Wilds, tap creatures or plant Bloom Runes to cleanse them and gather Influence."
   },
   {
     "id": "Spells",
-    "message": "Keep channeling essence to cleanse corrupted creatures and gather influence from the realm."
+    "message": "Keep casting spells to cleanse corrupted creatures and gather Influence in the Wilds."
   },
   {
     "id": "Xal",
-    "message": "Don't forget to return to Xal every few levels to progress further in the story."
+    "message": "Return to the Tower every few levels to unlock the next story chapter."
   },
   {
     "id": "ClickerAchievement",
@@ -21,19 +21,15 @@
   },
   {
     "id": "LoginAchievement",
-    "message": "Return to the realm everyday to earn extra influence."
+    "message": "Return every day to claim daily login Goals for extra Influence."
   },
   {
     "id": "TomeAchievement",
-    "message": "Your experience in Tomes has dramatically increased. Keep purchasing Tomes to increase their effectiveness."
+    "message": "Your Buy Tomes goal is ready to claim in Rewards for a 3x passive Influence boost."
   },
   {
     "id": "Ch2Power",
-    "message": "Arcane Surge unlocked: Reach a 10-spell combo to unleash chain lightning across every creature in the valley."
-  },
-  {
-    "id": "Ch3Power",
-    "message": "Ancient Vessels unlocked: Reach a 25-spell combo to draw out a radiant golden vessel—catch it 3 times before it escapes."
+    "message": "Arcane Surge unlocked: Reach a 10-spell combo to unleash chain lightning across every creature in the Wilds."
   },
   {
     "id": "Ch4Power",

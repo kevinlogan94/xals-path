@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { getContext } from '../game/GameContext';
+import economy from '../data/economy.json';
 import { formatNumber } from '../utils/format';
-import type { RegionId, TabId } from '../types';
+import type { CreatureVariant, RegionId, TabId } from '../types';
 import { HudOverlay } from '../hud/HudOverlay';
 import type { RewardId } from '../hud/panels';
 import {
@@ -84,7 +85,7 @@ export class PlayScene extends Phaser.Scene {
       const gained = this.ctx.economy.addResonanceTick(this.ctx.state, 10);
       this.ctx.audio.playSfx('reward', 0.38);
       playCastBurst(this, cx, cy, `+${formatNumber(gained)}`, {
-        sublabel: 'THE GREAT WEAVE!',
+        sublabel: 'TRIAD BURST!',
         overcharge: true,
       });
       spawnHomingOrbs(
@@ -99,6 +100,41 @@ export class PlayScene extends Phaser.Scene {
       this.hud.pulseInfluence();
       this.checkAchievements();
     });
+    this.ctx.spawn.setVariantTrapHandler((_variant, vx, vy, stacks) => {
+      const gained = this.ctx.economy.awardVariantTrap(this.ctx.state, stacks);
+      this.ctx.audio.playSfx('reward', 0.42);
+      playCastBurst(this, vx, vy, `+${formatNumber(gained)}`, {
+        sublabel: `WILD FRENZY ×${this.ctx.economy.frenzyMultiplier()}!`,
+        overcharge: true,
+      });
+      spawnHomingOrbs(
+        this,
+        vx,
+        vy,
+        this.hud.crystalCenter(),
+        6,
+        () => this.hud.pulseInfluence(),
+        0xfbbf24,
+      );
+      this.hud.pulseInfluence();
+      this.checkAchievements();
+    });
+    this.ctx.spawn.setSiphonDrainHandler((dt) => {
+      this.ctx.economy.drainFrenzy(dt);
+    });
+    this.ctx.spawn.setFirstEncounterHandler((variant, creatureId) => {
+      if (this.hud.isSplashOpen()) return false;
+      if (!this.ctx.state.seenVariants.includes(variant)) {
+        this.ctx.state.seenVariants.push(variant);
+        this.ctx.persist();
+      }
+      this.hud.showVariantEncounterSplash(variant, creatureId);
+      return true;
+    });
+    this.ctx.spawn.setCleanseHandler((creatureId) => {
+      this.ctx.state.cleansedCounts[creatureId] =
+        (this.ctx.state.cleansedCounts[creatureId] ?? 0) + 1;
+    });
     this.lastBuff = this.ctx.state.buffRemaining;
 
     this.outlook = new OutlookView(this, this.ctx);
@@ -110,7 +146,6 @@ export class PlayScene extends Phaser.Scene {
       this.onPortraitTap(pointer);
     });
     this.xal.build();
-    this.xal.setPortalTravelHandler((region) => this.onPortalTravel(region));
 
     this.pegasus = new PegasusFlyby(
       this,
@@ -134,6 +169,9 @@ export class PlayScene extends Phaser.Scene {
       },
       onOpenBestiary: () => this.openBestiary(),
       onCloseBestiary: () => this.closeBestiary(),
+      onOpenPortal: () => this.openPortal(),
+      onClosePortal: () => this.closePortal(),
+      onSelectPortalRegion: (region) => this.onPortalTravel(region),
       onLevelTap: () => this.openLevelUpSplash(),
       onNewGame: () => this.onNewGame(),
       onJump: (state) => {
@@ -157,7 +195,7 @@ export class PlayScene extends Phaser.Scene {
       this.ctx.audio.playSfx('ui-tap', 0.22);
       this.ctx.persist();
     });
-    this.news.build(this.hud.root);
+    this.news.build(this.hud.topStack);
     this.ctx.tutorial.bootstrap(this.ctx.state, this.ctx.economy);
     this.applyNavLock();
 
@@ -254,7 +292,8 @@ export class PlayScene extends Phaser.Scene {
 
   update(_t: number, delta: number): void {
     const dt = delta / 1000;
-    this.ctx.economy.tick(this.ctx.state, dt, this.ctx.tutorial);
+    const blocked = this.blocked();
+    this.ctx.economy.tick(this.ctx.state, dt, this.ctx.tutorial, blocked);
     this.ctx.tutorial.tickEarlyPointer(
       dt,
       this.ctx.state,
@@ -264,10 +303,10 @@ export class PlayScene extends Phaser.Scene {
 
     if (
       this.tab === 'outlook' &&
-      !this.barlog.active() &&
+      !blocked &&
       !this.ctx.tutorial.shouldPausePassive(this.ctx.state)
     ) {
-      this.ctx.spawn.tick(this.ctx.state, dt, this.outlook.spawnBounds());
+      this.ctx.spawn.tick(this.ctx.state, dt, this.outlook.creatureBounds());
       this.passiveSpawnTimer += dt;
       if (this.passiveSpawnTimer >= 1) {
         this.passiveSpawnTimer = 0;
@@ -311,6 +350,7 @@ export class PlayScene extends Phaser.Scene {
         !this.hud.isAchBannerOpen() &&
         this.ctx.tutorial.isTabAllowed(this.ctx.state, 'outlook'),
     );
+    this.xal.tickPortal(this.time.now, this.ctx.state.portalUnlocked);
     this.refreshHud();
     this.refreshTutorialPointers();
   }
@@ -374,6 +414,46 @@ export class PlayScene extends Phaser.Scene {
     const tapX = hit.sprite.x;
     const tapY = hit.sprite.y;
 
+    if (hit.variant === 'volatile') {
+      hit.applyTap();
+      this.ctx.economy.triggerManaLock(
+        this.ctx.state,
+        economy.volatileManaLockSeconds,
+      );
+      this.ctx.audio.playSfx('barrier', 0.45, 0.85);
+      playCastBurst(
+        this,
+        tapX,
+        tapY,
+        `MANA LOCKED ${economy.volatileManaLockSeconds}s`,
+        {
+          sublabel: 'UNSTABLE!',
+          hazard: true,
+        },
+      );
+      return;
+    }
+
+    if (hit.variant === 'phasing' && hit.phasedOut) {
+      hit.applyTap();
+      this.ctx.economy.triggerManaLock(
+        this.ctx.state,
+        economy.phasingManaLockSeconds,
+      );
+      this.ctx.audio.playSfx('barrier', 0.45, 0.95);
+      playCastBurst(
+        this,
+        tapX,
+        tapY,
+        `MANA LOCKED ${economy.phasingManaLockSeconds}s`,
+        {
+          sublabel: 'PHANTOM MISS!',
+          hazard: true,
+        },
+      );
+      return;
+    }
+
     let gained: number;
     let sfx: Parameters<typeof this.ctx.audio.playSfx>[0];
     let vol = 0.42;
@@ -384,22 +464,48 @@ export class PlayScene extends Phaser.Scene {
     let orbCount: number;
     let orbColor = 0x34d399;
 
-    if (hit.vessel) {
+    if (hit.variant === 'phasing') {
+      const willClear = hit.shieldPips <= 1;
+      gained = willClear
+        ? this.ctx.economy.tryVariantClear(this.ctx.state, 1)
+        : this.ctx.economy.tryVariantHit(this.ctx.state);
+      sfx = willClear ? 'lock-shatter' : 'lock-rattle';
+      vol = willClear ? 0.45 : 0.36;
+      sublabel = willClear
+        ? `WILD FRENZY ×${this.ctx.economy.frenzyMultiplier()}!`
+        : `PHANTOM ${hit.shieldPips - 1}/2`;
+      overcharge = willClear;
+      orbCount = willClear ? 6 : 2;
+      orbColor = willClear ? 0xfbbf24 : 0x38bdf8;
+    } else if (hit.variant === 'siphon') {
+      const willClear = hit.shieldPips <= 1;
+      gained = willClear
+        ? this.ctx.economy.tryVariantClear(this.ctx.state, 2)
+        : this.ctx.economy.tryVariantHit(this.ctx.state);
+      sfx = willClear ? 'reward' : 'lock-rattle';
+      vol = willClear ? 0.45 : 0.36;
+      sublabel = willClear
+        ? `WILD FRENZY ×${this.ctx.economy.frenzyMultiplier()}!`
+        : `LEECH ${hit.shieldPips - 1}/2`;
+      overcharge = willClear;
+      orbCount = willClear ? 7 : 2;
+      orbColor = willClear ? 0xfbbf24 : 0x14b8a6;
+    } else if (hit.variant === 'vessel') {
       const willExtract = hit.shieldPips <= 1;
       gained = this.ctx.economy.tryVesselTap(this.ctx.state, willExtract);
       sfx = willExtract ? 'reward' : 'creature-tap';
       vol = willExtract ? 0.45 : 0.42;
       rate = willExtract ? 1 : 1.14;
-      sublabel = willExtract ? 'ESSENCE EXTRACTED!' : `VESSEL ${hit.shieldPips - 1}/3`;
+      sublabel = willExtract ? 'GOLDEN CAUGHT!' : `GOLDEN ${hit.shieldPips - 1}/3`;
       overcharge = true;
       orbCount = willExtract ? 6 : 3;
       orbColor = 0xfbbf24;
-    } else if (hit.blighted) {
+    } else if (hit.variant === 'blighted') {
       const willPurify = hit.shieldPips <= 1;
       gained = this.ctx.economy.tryBlightedTap(this.ctx.state, willPurify);
       sfx = willPurify ? 'lock-shatter' : 'lock-rattle';
       vol = willPurify ? 0.45 : 0.36;
-      sublabel = willPurify ? 'CLEANSED!' : `CORRUPTION ${hit.shieldPips - 1}/3`;
+      sublabel = willPurify ? 'CLEANSED!' : `CORRUPTED ${hit.shieldPips - 1}/3`;
       purified = willPurify;
       orbCount = willPurify ? 6 : 1;
       orbColor = willPurify ? 0x34d399 : 0xa855f7;
@@ -444,7 +550,7 @@ export class PlayScene extends Phaser.Scene {
 
   private onPortraitTap(pointer?: Phaser.Input.Pointer): void {
     if (pointer && this.hud.hitsHud(pointer)) return;
-    if (this.tab !== 'scene') return;
+    if (this.tab !== 'scene' || this.hud.isBestiaryOpen() || this.hud.isPortalOpen()) return;
 
     if (this.ctx.story.reading) {
       const finishingCh1 = this.ctx.story.activeChapter?.id === 1;
@@ -468,18 +574,18 @@ export class PlayScene extends Phaser.Scene {
           const lvl = this.ctx.state.manaLevel;
           const unlockCopy =
             chId === 2
-              ? 'Your maximum mana has increased, and Arcane Surge is unlocked! Every 10th combo spell arcs lightning across all creatures in the valley.'
+              ? 'Your maximum mana has increased, and Arcane Surge is unlocked! Every 10th combo spell arcs lightning across all creatures in the Wilds.'
               : chId === 3
-                ? 'Your maximum mana has increased, and Ancient Vessels are unlocked! A 25-spell combo draws out a golden vessel—tap it 3 times as it bounds across the valley.'
+                ? 'Your maximum mana has increased, the Portal is open in the Tower, and a 25-spell combo now summons a Golden Creature.'
                 : 'Your maximum mana has increased, and Total Extraction is unlocked! Arcane Surge strikes twice and instantly cleanses Corrupted creatures.';
           this.hud.showAchievementSplash({
+            kicker: 'Chapter Reward',
+            title: `Chapter ${chId} Complete`,
             description: unlockCopy,
             iconKey: 'ui-mana-icon',
             before: `${(lvl - 1) * 100}`,
             after: `${lvl * 100}`,
           });
-        } else if (result.portalJustUnlocked) {
-          this.hud.showPortalSplash();
         } else {
           this.ctx.audio.playSfx('page-turn', 0.28);
         }
@@ -588,29 +694,44 @@ export class PlayScene extends Phaser.Scene {
       next ? !this.ctx.story.canStart(this.ctx.state, next.id) : false,
       visible,
     );
-    this.xal.refreshPortalBar(
-      this.ctx.state.portalUnlocked,
-      this.tab === 'scene' && !this.ctx.story.reading && !visible && !this.hud.isBestiaryOpen(),
-      this.ctx.state.region,
-    );
   }
 
   private openBestiary(): void {
-    if (this.barlog.active() || this.ctx.story.reading) return;
     if (!this.ctx.tutorial.isBestiaryRevealed(this.ctx.state)) return;
-    if (this.tab !== 'scene') {
-      this.setTab('scene', true);
-    }
-    this.clearBanterTimer();
-    this.xal.hideQuote();
-    this.xal.refreshPortalBar(false, false, this.ctx.state.region);
-    this.ctx.audio.playSfx('ui-tap', 0.22);
-    this.hud.showBestiary();
-    this.refreshTutorialPointers();
+    this.openSceneModal(() => this.hud.showBestiary());
   }
 
   private closeBestiary(): void {
-    if (!this.hud.isBestiaryOpen()) return;
+    this.closeSceneModal(this.hud.isBestiaryOpen());
+  }
+
+  private openPortal(): void {
+    if (this.barlog.active() || this.ctx.story.reading) return;
+    if (!this.ctx.state.portalUnlocked) {
+      if (this.ctx.state.tutorialCompleted) {
+        this.showToast('Unlocks in Chapter 3 (Level 10)');
+      }
+      return;
+    }
+    this.openSceneModal(() => this.hud.showPortal());
+  }
+
+  private closePortal(): void {
+    this.closeSceneModal(this.hud.isPortalOpen());
+  }
+
+  private openSceneModal(show: () => void): void {
+    if (this.barlog.active() || this.ctx.story.reading) return;
+    if (this.tab !== 'scene') this.setTab('scene', true);
+    this.clearBanterTimer();
+    this.xal.hideQuote();
+    this.ctx.audio.playSfx('ui-tap', 0.22);
+    show();
+    this.refreshTutorialPointers();
+  }
+
+  private closeSceneModal(isOpen: boolean): void {
+    if (!isOpen) return;
     this.ctx.audio.playSfx('ui-tap', 0.22);
     this.hud.clearStage();
     if (this.tab === 'scene' && !this.ctx.story.reading) {
@@ -637,7 +758,6 @@ export class PlayScene extends Phaser.Scene {
     this.clearBanterTimer();
     this.xal.showQuote(line.text);
     this.hud.setChapter(undefined, false, false);
-    this.xal.refreshPortalBar(false, false, this.ctx.state.region);
     if (line.speaker !== 'barlog') {
       this.xal.setPortraitExpression(line.expression);
     }
@@ -670,6 +790,10 @@ export class PlayScene extends Phaser.Scene {
     if (!force && this.tab === tab) {
       if (tab === 'scene' && this.hud.isBestiaryOpen()) {
         this.closeBestiary();
+        return;
+      }
+      if (tab === 'scene' && this.hud.isPortalOpen()) {
+        this.closePortal();
         return;
       }
       if (!this.ctx.state.tutorialCompleted) {
@@ -712,7 +836,6 @@ export class PlayScene extends Phaser.Scene {
 
     if (tab === 'outlook') {
       this.hud.setChapter(undefined, false, false);
-      this.xal.refreshPortalBar(false, false, this.ctx.state.region);
       this.maybeStartBarlog();
       if (!this.barlog.active()) {
         this.ctx.audio.playRegion(this.ctx.state.region);
@@ -740,7 +863,6 @@ export class PlayScene extends Phaser.Scene {
     }
 
     this.hud.setChapter(undefined, false, false);
-    this.xal.refreshPortalBar(false, false, this.ctx.state.region);
     this.ctx.spawn.clear();
     if (tab === 'shop') this.hud.showTomes();
     if (tab === 'achievements') this.hud.showRewards();
@@ -754,8 +876,11 @@ export class PlayScene extends Phaser.Scene {
     if (this.ctx.economy.buyHelper(this.ctx.state, id)) {
       this.ctx.audio.playSfx('tome-buy', 0.4);
       const owned = this.ctx.state.helpers.find((hh) => hh.id === id);
+      const wasWaitingNature = this.ctx.tutorial.waitingNature;
       this.ctx.tutorial.onNaturePurchased(this.ctx.state);
-      this.hud.showTomes();
+      if (wasWaitingNature && !this.ctx.tutorial.waitingNature) {
+        this.tutorialLine = null;
+      }
       this.checkAchievements();
       if (owned?.amountOwned === 1) {
         const def = this.ctx.economy.def(id);
@@ -837,7 +962,12 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private refreshTutorialPointers(): void {
-    if (this.barlog.active() || this.hud.isSplashOpen() || this.hud.isBestiaryOpen()) {
+    if (
+      this.barlog.active() ||
+      this.hud.isSplashOpen() ||
+      this.hud.isBestiaryOpen() ||
+      this.hud.isPortalOpen()
+    ) {
       this.hud.setFinger(false, 0, 0, false);
       return;
     }
@@ -939,9 +1069,10 @@ export class PlayScene extends Phaser.Scene {
   }
 
   private onPortalTravel(region: RegionId): void {
-    if (this.ctx.state.region === region) return;
+    if (!this.ctx.state.unlockedRegions.includes(region) || this.ctx.state.region === region) return;
     this.ctx.state.region = region;
     this.ctx.economy.drainMana(this.ctx.state);
+    this.ctx.persist();
     this.ctx.spawn.clear();
     this.outlook.applyRegionVisual();
     this.ctx.audio.playSfx('portal', 0.4);
@@ -992,7 +1123,17 @@ export class PlayScene extends Phaser.Scene {
     if (!this.ctx.economy.readyToLevelUp(this.ctx.state) || this.ctx.story.reading) return;
     this.ctx.audio.playSfx('level-up', 0.42);
     const reward = this.ctx.economy.levelReward(this.ctx.state);
-    this.hud.showLevelUpSplash(reward, () => {
+    const nextLevel = this.ctx.state.playerLevel + 1;
+    const viewed = (id: number) => this.ctx.state.chapters.some((x) => x.id === id && x.sceneViewed);
+    const unlocks = [
+      ...this.ctx.economy.helpers
+        .filter((h) => h.unlockLevel === nextLevel)
+        .map((h) => `${h.name} Tome`),
+      ...this.ctx.story.chapters
+        .filter((c) => c.levelRequirement === nextLevel && c.id !== 6 && !viewed(c.id) && (c.id === 1 || viewed(c.id - 1)))
+        .map((c) => `Chapter ${c.id} (Tower)`),
+    ];
+    this.hud.showLevelUpSplash({ nextLevel, reward, unlocks }, () => {
       this.ctx.audio.playSfx('collect', 0.4);
       if (this.ctx.economy.levelUp(this.ctx.state)) {
         this.refreshChapterCard();
@@ -1011,25 +1152,30 @@ export class PlayScene extends Phaser.Scene {
       this.ctx.story.reading,
       this.chapterReady(),
     );
-    this.hud.setBookcaseVisible(
+    const showSceneHotspots =
       this.tab === 'scene' &&
-        !this.ctx.story.reading &&
-        this.ctx.tutorial.isBestiaryRevealed(this.ctx.state),
+      !this.ctx.story.reading &&
+      !this.xal.quoteVisible();
+    this.hud.setBookcaseVisible(
+      showSceneHotspots && this.ctx.tutorial.isBestiaryRevealed(this.ctx.state),
     );
-    const vesselActive = this.ctx.spawn.hasVessel();
-    const blightedActive = this.ctx.spawn.hasBlighted();
+    this.hud.setPortalVisible(
+      showSceneHotspots && this.ctx.state.tutorialCompleted,
+      this.ctx.state.portalUnlocked,
+      this.ctx.state.region,
+    );
+    const frenzyVariant = this.ctx.spawn.activeFrenzyVariant();
+    const vesselActive = this.ctx.spawn.hasVariant('vessel');
+    const blightedActive = this.ctx.spawn.hasVariant('blighted');
+    const pillMode: 'normal' | CreatureVariant =
+      frenzyVariant ??
+      (vesselActive ? 'vessel' : blightedActive ? 'blighted' : 'normal');
     const showOutlookPill =
       this.tab === 'outlook' &&
       !this.blocked() &&
-      (vesselActive ||
-        blightedActive ||
+      (pillMode !== 'normal' ||
         (this.ctx.state.tutorialCompleted &&
           this.ctx.state.achievements.clickerCount < 25));
-    const pillMode = vesselActive
-      ? 'vessel'
-      : blightedActive
-        ? 'corrupted'
-        : 'normal';
     this.hud.setOutlookPill(showOutlookPill, pillMode);
     this.hud.setComboHud({
       visible:
@@ -1041,7 +1187,13 @@ export class PlayScene extends Phaser.Scene {
       decayRatio: this.ctx.economy.comboDecayRatio(),
       surgeUnlocked:
         this.ctx.state.manaLevel >= 2 || this.ctx.state.buffRemaining > 0,
-      bannerOpen: this.hud.isAchBannerOpen() || this.news.isOpen(),
+    });
+    const frenzyMult = this.ctx.economy.frenzyMultiplier();
+    this.hud.setFrenzyHud({
+      visible: this.tab === 'outlook' && !this.blocked() && frenzyMult > 1,
+      multiplier: frenzyMult,
+      remainingSeconds: this.ctx.economy.frenzyRemaining,
+      decayRatio: this.ctx.economy.frenzyDecayRatio(),
     });
   }
 

@@ -1,9 +1,16 @@
-import type { GameSave, HelperDef, RegionId } from '../types';
+import type { CreatureVariant, GameSave, HelperDef, RegionId } from '../types';
 import helpersData from '../data/helpers.json';
 import economy from '../data/economy.json';
 import { WHATS_NEW_IDS, evaluateAchievements } from './AchievementSystem';
 
 const SAVE_KEY = 'xals-path-web-save-v1';
+
+function legacySeenVariants(playerLevel: number): CreatureVariant[] {
+  const seen: CreatureVariant[] = [];
+  if (playerLevel >= 2) seen.push('blighted');
+  if (playerLevel >= 11) seen.push('vessel');
+  return seen;
+}
 
 function defaultHelpers(): GameSave['helpers'] {
   return (helpersData.helpers as HelperDef[]).map((h) => ({
@@ -54,7 +61,9 @@ function createDefaultSave(): GameSave {
     newsShown: [],
     unlockedAchievements: [],
     whatsNewSeen: [...WHATS_NEW_IDS],
+    seenVariants: [],
     bestiarySeenCount: 0,
+    cleansedCounts: {},
     savedAt: new Date().toISOString(),
   };
 }
@@ -123,6 +132,7 @@ function devSave(
     experienceRequired,
     chapters: chaptersViewed(viewed),
     totalInfluenceEarned: patch.totalInfluenceEarned ?? 0,
+    seenVariants: patch.seenVariants ?? legacySeenVariants(patch.playerLevel),
   });
   buyHelpers(save, owned);
   evaluateAchievements(save);
@@ -193,6 +203,7 @@ export function devPresets(): { label: string; save: () => GameSave }[] {
             playerLevel: 20,
             region: 'river',
             unlockedRegions: ['meadow', 'river'],
+            portalUnlocked: true,
             influence: 900,
             buffEverCollected: true,
             newsShown: [
@@ -203,7 +214,6 @@ export function devPresets(): { label: string; save: () => GameSave }[] {
               'ClickerAchievement',
               'TomeAchievement',
               'Ch2Power',
-              'Ch3Power',
             ],
           },
           [1, 2, 3],
@@ -225,7 +235,7 @@ export function devPresets(): { label: string; save: () => GameSave }[] {
             unlockedRegions: ['meadow', 'river', 'altar'],
             totalInfluenceEarned: experienceRequired,
             influence: 2500,
-            portalUnlocked: false,
+            portalUnlocked: true,
             buffEverCollected: true,
             newsShown: [
               'Outlook',
@@ -235,7 +245,6 @@ export function devPresets(): { label: string; save: () => GameSave }[] {
               'ClickerAchievement',
               'TomeAchievement',
               'Ch2Power',
-              'Ch3Power',
               'Ch4Power',
             ],
           },
@@ -257,18 +266,17 @@ export function devPresets(): { label: string; save: () => GameSave }[] {
       },
     },
     {
-      label: 'Unlock creatures',
+      label: 'End of game',
       save: () => {
         const helpers = helpersData.helpers as HelperDef[];
         const lastUnlock = Math.max(...helpers.map((h) => h.unlockLevel));
-        const influence = helpers.reduce((sum, h) => sum + h.cost, 0);
         const save = devSave(
           {
             playerLevel: lastUnlock,
-            region: 'meadow',
+            region: 'altar',
             unlockedRegions: ['meadow', 'river', 'altar'],
             portalUnlocked: true,
-            influence,
+            influence: 100000,
             buffEverCollected: true,
             newsShown: [
               'Outlook',
@@ -279,14 +287,25 @@ export function devPresets(): { label: string; save: () => GameSave }[] {
               'LoginAchievement',
               'TomeAchievement',
               'Ch2Power',
-              'Ch3Power',
               'Ch4Power',
             ],
           },
           [1, 2, 3, 4, 5, 6, 7],
-          {},
+          {
+            nature: 15,
+            lightning: 12,
+            earth: 10,
+            water: 10,
+            mystic: 8,
+            air: 7,
+            fire: 6,
+            death: 5,
+            rebirth: 3,
+            void: 1,
+          },
         );
         setMana(save, 4);
+        claimClicker(save, 3, 200);
         return save;
       },
     },
@@ -295,6 +314,17 @@ export function devPresets(): { label: string; save: () => GameSave }[] {
 
 function finite(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function normalizeCleansedCounts(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, number> = {};
+  for (const [id, val] of Object.entries(raw)) {
+    if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
+      out[id] = Math.floor(val);
+    }
+  }
+  return out;
 }
 
 /** Saves before tutorial flag: skip tour if player already progressed past it. */
@@ -367,6 +397,18 @@ export class SaveSystem {
 
   private mergeDefaults(save: Partial<GameSave>): GameSave {
     const fresh = createDefaultSave();
+    const chapters = fresh.chapters.map((c) => {
+      const existing = save.chapters?.find((x) => x.id === c.id);
+      return existing ?? c;
+    });
+    const ch3Done = chapters.find((c) => c.id === 3)?.sceneViewed ?? false;
+    const ch4Done = chapters.find((c) => c.id === 4)?.sceneViewed ?? false;
+    const unlockedSet = new Set<RegionId>(
+      (save.unlockedRegions?.length ? save.unlockedRegions : ['meadow']) as RegionId[],
+    );
+    if (ch3Done) unlockedSet.add('river');
+    if (ch4Done) unlockedSet.add('altar');
+    const playerLevel = finite(save.playerLevel, fresh.playerLevel);
     return {
       ...fresh,
       version: 1,
@@ -375,7 +417,7 @@ export class SaveSystem {
         save.totalInfluenceEarned,
         fresh.totalInfluenceEarned,
       ),
-      playerLevel: finite(save.playerLevel, fresh.playerLevel),
+      playerLevel,
       experienceRequired: finite(
         save.experienceRequired,
         fresh.experienceRequired,
@@ -393,7 +435,7 @@ export class SaveSystem {
       buffOfferPending: save.buffOfferPending ?? fresh.buffOfferPending,
       buffEverCollected: save.buffEverCollected ?? fresh.buffEverCollected,
       buffRemaining: finite(save.buffRemaining, fresh.buffRemaining),
-      portalUnlocked: save.portalUnlocked ?? fresh.portalUnlocked,
+      portalUnlocked: Boolean(save.portalUnlocked || ch3Done || unlockedSet.size > 1),
       helpers: fresh.helpers.map((h) => {
         const existing = save.helpers?.find((x) => x.id === h.id);
         if (!existing) return h;
@@ -407,10 +449,7 @@ export class SaveSystem {
           ),
         };
       }),
-      chapters: fresh.chapters.map((c) => {
-        const existing = save.chapters?.find((x) => x.id === c.id);
-        return existing ?? c;
-      }),
+      chapters,
       achievements: {
         ...fresh.achievements,
         clickerGoal: Math.max(
@@ -461,9 +500,7 @@ export class SaveSystem {
             ? save.achievements.lastLoginDay
             : fresh.achievements.lastLoginDay,
       },
-      unlockedRegions: (save.unlockedRegions?.length
-        ? save.unlockedRegions
-        : ['meadow']) as RegionId[],
+      unlockedRegions: Array.from(unlockedSet),
       pendingOffline: finite(save.pendingOffline, fresh.pendingOffline),
       tutorialCompleted: inferTutorialCompleted(save, fresh),
       feedbackShown: save.feedbackShown ?? fresh.feedbackShown,
@@ -472,7 +509,11 @@ export class SaveSystem {
         ? save.unlockedAchievements
         : [],
       whatsNewSeen: Array.isArray(save.whatsNewSeen) ? save.whatsNewSeen : [],
+      seenVariants: Array.isArray(save.seenVariants)
+        ? save.seenVariants
+        : legacySeenVariants(playerLevel),
       bestiarySeenCount: finite(save.bestiarySeenCount, 0),
+      cleansedCounts: normalizeCleansedCounts(save.cleansedCounts),
       savedAt: typeof save.savedAt === 'string' ? save.savedAt : fresh.savedAt,
     };
   }
